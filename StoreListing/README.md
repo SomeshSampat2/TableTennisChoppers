@@ -21,10 +21,11 @@ StoreListing/
 │  ├─ menus/          # 14 menu screenshots (Main, Quick Match incl. India, Career, Locker, Playbook, Settings, dioramas)
 │  └─ contact_sheets/ # 2 technique sheets (exact bat-to-ball contact frames, player & rival) — reference/marketing extras
 ├─ store_text/
-│  ├─ app_title.txt                     # 21 / 30 chars
-│  ├─ short_description.txt             # 70 / 80 chars
-│  ├─ full_description.txt              # 2,489 / 4,000 chars
+│  ├─ app_title.txt                     # 21 / 30 chars ("Table Tennis Choppers")
+│  ├─ short_description.txt             # 72 / 80 chars (ASO primary pick)
+│  ├─ full_description.txt              # 3,950 / 4,000 chars (ASO-optimised long description)
 │  ├─ release_notes_1.0.0.txt           # 437 / 500 chars
+│  ├─ aso_variants.md                   # ASO title/short-description A/B variants + keyword coverage map
 │  └─ privacy_policy_url.txt            # Live privacy policy URL for Play Console
 └─ source/
    ├─ app_icon_attached_original.jpg       # The icon exactly as attached by the user
@@ -83,11 +84,13 @@ Upload the 8 files in `screenshots/phone/` **in this order** (each is 1920×1080
 | Field | Limit | File | Length |
 |---|---|---|---|
 | App name | 30 chars | `app_title.txt` | 21 ✅ |
-| Short description | 80 chars | `short_description.txt` | 70 ✅ |
-| Full description | 4,000 chars | `full_description.txt` | 2,489 ✅ |
+| Short description | 80 chars | `short_description.txt` | 72 ✅ |
+| Full description | 4,000 chars | `full_description.txt` | 3,950 ✅ |
 | Release notes (v1.0.0) | 500 chars | `release_notes_1.0.0.txt` | 437 ✅ |
 
 Copy-paste each file directly into Play Console.
+
+**ASO notes:** the short description front-loads the category's two highest-volume phrases (*Table Tennis 3D* + *Ping Pong*) and our strongest differentiators (*offline career*, *no ads*). The long description puts primary keywords in the first sentence and repeats them naturally across feature sections (see the keyword coverage map in `store_text/aso_variants.md`). That file also has three extra short-description variants and an optional title test (**Table Tennis Choppers 3D**, 24/30 chars) for Play Console store-listing A/B experiments.
 
 ## 5. Play Console setup answers
 
