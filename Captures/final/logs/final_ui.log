@@ -1,0 +1,92 @@
+Mono path[0] = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/Managed'
+Mono config path = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+ preferred device: Apple M4 (high power)
+Metal devices available: 1
+0: Apple M4 (high power)
+Using device Apple M4 (high power)
+Initialize engine version: 6000.6.3f1 (45d8eee7de74)
+[EntityIdStore] init: VM path (explicit commit), pageSize=16384, blockCount=262144, entitiesPerBlock=1024, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Initializing Metal device caps: Apple M4
+Mac GPU Family: 2
+Apple GPU Family: 9
+MSL Version: 3.0
+Has Float MSAA: 1
+Has Float Filtering: 1
+ReadWrite Texture Tier: 2
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.004 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Metal RecreateSurface[0x10cc66300]: surface size 1920x1080
+UnloadTime: 1.798583 ms
+[Arena] built meadow renderers=258 lights=3
+[Arena] built coast renderers=178 lights=3
+[Arena] built alpine renderers=423 lights=4
+[Table] nets=1 renderers=6 children=4
+[FirstPersonRig] Init (world-space contact rig)
+[OpponentPaddleRig] Init (world-space contact rig)
+[GameApp] Awake complete. scene ready.
+[GameApp] Arena meadow active. menu=True lights=3 renderers=258
+GPUResidentDrawer Disabled due to some configured Universal Renderers not using the Forward+ or Deferred+ rendering paths.
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/01_menu_main.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/02_menu_quick.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/03_menu_career.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/04_menu_locker.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/05_menu_playbook.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/06_menu_settings.png exists=True
+[GameApp] Arena meadow active. menu=False lights=3 renderers=258
+[Match] Start vs RIKU TANAKA arena=meadow bestOf=3 career=False
+[GameApp] StartMatch vs RIKU TANAKA arena=meadow career=False auto=True speed=1
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/07_match_intro.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/08_match_meadow_serve.png exists=True
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.02,0.96) clr=0.231 t=1.13s start=(-0.06,1.32,-1.56)
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.07 target=(-0.46,-0.96) clr=0.210 T=0.46s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/09_match_meadow_a.png exists=True
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.02 target=(0.03,0.95) clr=0.115 T=0.41s rally=3
+[Shot] Rival Backspin variant=1 fault=False ok=True top=-1.05 side=0.03 target=(-0.35,-0.64) clr=0.392 T=0.69s rally=4
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=-0.19 target=(-0.19,1.07) clr=0.316 T=0.49s rally=5
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.01 target=(0.40,-0.88) clr=0.139 T=0.44s rally=6
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/10_match_meadow_b.png exists=True
+[GameApp] Arena coast active. menu=False lights=3 renderers=178
+[Match] Start vs MIN-JUN PARK arena=coast bestOf=3 career=False
+[GameApp] StartMatch vs MIN-JUN PARK arena=coast career=False auto=True speed=1
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.01,0.86) clr=0.271 t=1.17s start=(-0.06,1.32,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/11_match_coast_a.png exists=True
+[Shot] Rival Smash variant=1 fault=False ok=True top=0.16 side=0.07 target=(-0.42,-1.14) clr=0.115 T=0.31s rally=2
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 0-1
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/12_match_coast_b.png exists=True
+[GameApp] Arena alpine active. menu=False lights=4 renderers=423
+[Match] Start vs SERGEI VOLKOV arena=alpine bestOf=5 career=False
+[GameApp] StartMatch vs SERGEI VOLKOV arena=alpine career=False auto=True speed=1
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.01,0.82) clr=0.232 t=0.95s start=(-0.06,1.32,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/13_match_alpine_a.png exists=True
+[Shot] Rival Topspin variant=1 fault=False ok=True top=1.12 side=0.27 target=(-0.58,-1.05) clr=0.243 T=0.50s rally=2
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=0.05 target=(0.16,0.63) clr=0.300 T=0.62s rally=3
+[Shot] Rival Smash variant=0 fault=False ok=True top=0.16 side=0.00 target=(-0.49,-1.01) clr=0.138 T=0.29s rally=4
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/14_match_alpine_b.png exists=True
+[GameApp] Arena meadow active. menu=True lights=3 renderers=258
+[GameApp] Arena coast active. menu=True lights=3 renderers=178
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/15_menu_coast.png exists=True
+[GameApp] Arena alpine active. menu=True lights=4 renderers=423
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/16_menu_alpine.png exists=True
+Thread 0x16f5e7000 may have been prematurely finalized
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+Thread 0x16e4a7000 may have been prematurely finalized
+Thread 0x16e38f000 may have been prematurely finalized
+Thread 0x16e303000 may have been prematurely finalized
+Thread 0x16e41b000 may have been prematurely finalized
+CodeReloadManager destroyed

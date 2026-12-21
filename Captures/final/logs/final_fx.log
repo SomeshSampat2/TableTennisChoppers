@@ -1,0 +1,76 @@
+Mono path[0] = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/Managed'
+Mono config path = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+ preferred device: Apple M4 (high power)
+Metal devices available: 1
+0: Apple M4 (high power)
+Using device Apple M4 (high power)
+Initialize engine version: 6000.6.3f1 (45d8eee7de74)
+[EntityIdStore] init: VM path (explicit commit), pageSize=16384, blockCount=262144, entitiesPerBlock=1024, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Initializing Metal device caps: Apple M4
+Mac GPU Family: 2
+Apple GPU Family: 9
+MSL Version: 3.0
+Has Float MSAA: 1
+Has Float Filtering: 1
+ReadWrite Texture Tier: 2
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Metal RecreateSurface[0x10d026300]: surface size 1920x1080
+UnloadTime: 0.204375 ms
+[Arena] built meadow renderers=258 lights=3
+[Arena] built coast renderers=178 lights=3
+[Arena] built alpine renderers=423 lights=4
+[Table] nets=1 renderers=6 children=4
+[FirstPersonRig] Init (world-space contact rig)
+[OpponentPaddleRig] Init (world-space contact rig)
+[GameApp] Awake complete. scene ready.
+[GameApp] Arena meadow active. menu=True lights=3 renderers=258
+GPUResidentDrawer Disabled due to some configured Universal Renderers not using the Forward+ or Deferred+ rendering paths.
+[GameApp] Arena meadow active. menu=False lights=3 renderers=258
+[Match] Start vs RIKU TANAKA arena=meadow bestOf=3 career=False
+[GameApp] StartMatch vs RIKU TANAKA arena=meadow career=False auto=True speed=1.7
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.01,0.92) clr=0.217 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Backspin variant=1 fault=False ok=True top=-1.05 side=-0.13 target=(0.28,-0.59) clr=0.477 T=0.70s rally=2
+[Shot] Player Drive variant=0 ok=True top=0.34 side=0.09 target=(0.17,1.01) clr=0.312 T=0.42s rally=3
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.10 target=(-0.35,-1.09) clr=0.197 T=0.46s rally=4
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 0-1
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/fx_point_banner.png exists=True
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.00,0.82) clr=0.232 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Drive variant=1 fault=False ok=True top=0.32 side=0.03 target=(0.49,-1.08) clr=0.226 T=0.46s rally=2
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=-0.01 target=(-0.12,1.03) clr=0.183 T=0.50s rally=3
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 1-1
+[Serve] Rival PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.40,-0.93) clr=0.249 t=1.13s start=(-0.10,1.32,1.58)
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.03 target=(0.10,0.92) clr=0.158 T=0.41s rally=2
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=0.21 target=(0.50,-0.93) clr=0.155 T=0.46s rally=3
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=0.04 target=(-0.05,1.04) clr=0.170 T=0.50s rally=4
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 2-1
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=-0.55 target=(-0.41,-1.13) clr=0.177 t=0.96s start=(-0.10,1.32,1.58)
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.00 target=(0.01,0.94) clr=0.121 T=0.41s rally=2
+[Shot] Rival Backspin variant=0 fault=False ok=True top=-1.05 side=-0.04 target=(-0.37,-0.65) clr=0.411 T=0.70s rally=3
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=-0.05 target=(-0.15,0.69) clr=0.471 T=0.61s rally=4
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/fx_high_gear.png exists=True
+[Shot] fx done gotPoint=True gotHighGear=True
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.28 target=(0.48,-1.02) clr=0.418 T=0.55s rally=5
+Thread 0x16ec7b000 may have been prematurely finalized
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+Thread 0x16db3b000 may have been prematurely finalized
+Thread 0x16d997000 may have been prematurely finalized
+Thread 0x16da23000 may have been prematurely finalized
+Thread 0x16daaf000 may have been prematurely finalized
+CodeReloadManager destroyed

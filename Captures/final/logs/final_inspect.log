@@ -1,0 +1,60 @@
+Mono path[0] = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/Managed'
+Mono config path = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+ preferred device: Apple M4 (high power)
+Metal devices available: 1
+0: Apple M4 (high power)
+Using device Apple M4 (high power)
+Initialize engine version: 6000.6.3f1 (45d8eee7de74)
+[EntityIdStore] init: VM path (explicit commit), pageSize=16384, blockCount=262144, entitiesPerBlock=1024, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Initializing Metal device caps: Apple M4
+Mac GPU Family: 2
+Apple GPU Family: 9
+MSL Version: 3.0
+Has Float MSAA: 1
+Has Float Filtering: 1
+ReadWrite Texture Tier: 2
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Metal RecreateSurface[0x10a216300]: surface size 1920x1080
+UnloadTime: 0.225084 ms
+[Arena] built meadow renderers=258 lights=3
+[Arena] built coast renderers=178 lights=3
+[Arena] built alpine renderers=423 lights=4
+[Table] nets=1 renderers=6 children=4
+[FirstPersonRig] Init (world-space contact rig)
+[OpponentPaddleRig] Init (world-space contact rig)
+[GameApp] Awake complete. scene ready.
+[GameApp] Arena meadow active. menu=True lights=3 renderers=258
+GPUResidentDrawer Disabled due to some configured Universal Renderers not using the Forward+ or Deferred+ rendering paths.
+[GameApp] Arena meadow active. menu=False lights=3 renderers=258
+[Match] Start vs RIKU TANAKA arena=meadow bestOf=3 career=False
+[GameApp] StartMatch vs RIKU TANAKA arena=meadow career=False auto=False speed=1
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/inspect/inspect_00_firstperson_serve.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/inspect/inspect_01_table_net.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/inspect/inspect_02_net_close.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/inspect/inspect_03_apron.png exists=True
+[GameApp] Arena meadow active. menu=True lights=3 renderers=258
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/inspect/inspect_04_menu_paddles.png exists=True
+Thread 0x171947000 may have been prematurely finalized
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+Thread 0x1706ef000 may have been prematurely finalized
+Thread 0x17077b000 may have been prematurely finalized
+Thread 0x170807000 may have been prematurely finalized
+Thread 0x170663000 may have been prematurely finalized
+CodeReloadManager destroyed

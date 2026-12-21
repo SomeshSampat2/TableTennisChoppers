@@ -1,0 +1,223 @@
+Mono path[0] = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/Managed'
+Mono config path = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+ preferred device: Apple M4 (high power)
+Metal devices available: 1
+0: Apple M4 (high power)
+Using device Apple M4 (high power)
+Initialize engine version: 6000.6.3f1 (45d8eee7de74)
+[EntityIdStore] init: VM path (explicit commit), pageSize=16384, blockCount=262144, entitiesPerBlock=1024, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Initializing Metal device caps: Apple M4
+Mac GPU Family: 2
+Apple GPU Family: 9
+MSL Version: 3.0
+Has Float MSAA: 1
+Has Float Filtering: 1
+ReadWrite Texture Tier: 2
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.004 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Metal RecreateSurface[0x10aa66300]: surface size 1920x1080
+UnloadTime: 0.254542 ms
+[Arena] built meadow renderers=258 lights=3
+[Arena] built coast renderers=178 lights=3
+[Arena] built alpine renderers=423 lights=4
+[Table] nets=1 renderers=6 children=4
+[FirstPersonRig] Init (world-space contact rig)
+[OpponentPaddleRig] Init (world-space contact rig)
+[GameApp] Awake complete. scene ready.
+[GameApp] Arena meadow active. menu=True lights=3 renderers=258
+GPUResidentDrawer Disabled due to some configured Universal Renderers not using the Forward+ or Deferred+ rendering paths.
+[GameApp] Arena meadow active. menu=False lights=3 renderers=258
+[Match] Start vs RIKU TANAKA arena=meadow bestOf=3 career=False
+[GameApp] StartMatch vs RIKU TANAKA arena=meadow career=False auto=True speed=1.5
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.00,0.90) clr=0.220 t=0.95s start=(-0.06,1.32,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_p_serve.png exists=True
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.27 target=(0.42,-1.19) clr=0.317 T=0.57s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_r_topspin.png exists=True
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=-0.05 target=(-0.19,1.13) clr=0.197 T=0.50s rally=3
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_p_topspin.png exists=True
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 1-0
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.01,0.84) clr=0.230 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Backspin variant=0 fault=False ok=True top=-1.05 side=0.03 target=(-0.31,-0.58) clr=0.491 T=0.70s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_r_backspin_chop.png exists=True
+[Shot] Player Drive variant=1 ok=True top=0.34 side=-0.06 target=(-0.13,0.95) clr=0.310 T=0.42s rally=3
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_p_drive.png exists=True
+[Shot] Rival Smash variant=0 fault=False ok=True top=0.16 side=0.03 target=(-0.56,-1.03) clr=0.088 T=0.33s rally=4
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_r_smash.png exists=True
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 1-1
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(0.33,-0.85) clr=0.284 t=1.17s start=(0.10,1.32,1.58)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_r_serve.png exists=True
+[Shot] Player Backspin variant=0 ok=True top=-1.05 side=-0.04 target=(-0.13,0.74) clr=0.447 T=0.62s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_p_backspin_chop.png exists=True
+[Shot] Rival Backspin variant=1 fault=False ok=True top=-1.05 side=-0.02 target=(0.43,-0.73) clr=0.608 T=0.70s rally=3
+[Shot] Player Drive variant=0 ok=True top=0.34 side=0.13 target=(0.24,1.04) clr=0.278 T=0.41s rally=4
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.10 target=(-0.38,-0.89) clr=0.148 T=0.45s rally=5
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/film/film_r_drive.png exists=True
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=0.07 target=(0.20,1.07) clr=0.161 T=0.48s rally=6
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 2-1
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(0.34,-0.81) clr=0.235 t=0.95s start=(0.10,1.32,1.58)
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=0.02 target=(-0.06,1.09) clr=0.251 T=0.50s rally=2
+[Shot] Rival Smash variant=0 fault=False ok=True top=0.16 side=0.02 target=(-0.56,-1.10) clr=0.061 T=0.34s rally=3
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 2-2
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.01,0.87) clr=0.269 t=1.17s start=(-0.06,1.32,-1.56)
+[Shot] Rival Topspin variant=1 fault=False ok=True top=1.12 side=-0.27 target=(0.46,-1.17) clr=0.359 T=0.57s rally=2
+[Shot] Player Drive variant=0 ok=True top=0.46 side=-0.11 target=(-0.27,1.02) clr=0.102 T=0.38s rally=3
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 3-2
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.01,0.81) clr=0.233 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Smash variant=1 fault=False ok=True top=0.16 side=0.06 target=(0.49,-1.10) clr=0.109 T=0.34s rally=2
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 3-3
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=0.55 target=(-0.40,-1.06) clr=0.188 t=0.99s start=(0.10,1.32,1.58)
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=-0.08 target=(-0.03,1.11) clr=0.223 T=0.50s rally=2
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 4-3
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(-0.34,-0.85) clr=0.235 t=1.01s start=(-0.10,1.32,1.58)
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=-0.17 target=(-0.17,1.02) clr=0.251 T=0.50s rally=2
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=0.29 target=(-0.44,-1.03) clr=0.258 T=0.57s rally=3
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=0.04 target=(0.10,0.61) clr=0.272 T=0.61s rally=4
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.27 target=(0.54,-1.19) clr=0.395 T=0.55s rally=5
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=-0.01 target=(-0.12,1.04) clr=0.181 T=0.48s rally=6
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 5-3
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.01,0.95) clr=0.211 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=0.17 target=(-0.46,-1.09) clr=0.298 T=0.57s rally=2
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.04 target=(0.09,0.88) clr=0.105 T=0.41s rally=3
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.13 target=(0.52,-0.88) clr=0.127 T=0.46s rally=4
+[Shot] Player Drive variant=0 ok=True top=0.46 side=-0.02 target=(-0.06,0.99) clr=0.089 T=0.40s rally=5
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 6-3
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.00,0.91) clr=0.218 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=0.25 target=(-0.57,-1.00) clr=0.305 T=0.57s rally=2
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=0.04 target=(0.15,0.71) clr=0.349 T=0.62s rally=3
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.26 target=(0.47,-1.13) clr=0.387 T=0.56s rally=4
+[Shot] Player Drive variant=0 ok=True top=0.34 side=-0.03 target=(-0.08,0.88) clr=0.107 T=0.40s rally=5
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=0.18 target=(-0.42,-1.10) clr=0.141 T=0.44s rally=6
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 6-4
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(0.41,-0.85) clr=0.285 t=1.17s start=(0.10,1.32,1.58)
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=0.00 target=(-0.12,1.06) clr=0.269 T=0.50s rally=2
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.17 target=(-0.41,-0.87) clr=0.151 T=0.46s rally=3
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=0.00 target=(-0.01,0.67) clr=0.307 T=0.61s rally=4
+[Shot] Rival Topspin variant=0 fault=True ok=True top=0.20 side=0.00 target=(0.47,-0.99) clr=0.000 T=0.62s rally=5
+[Point] PLAYER +1 — POINT WON (RIKU sent it wide) → 7-4
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(0.35,-0.95) clr=0.242 t=1.13s start=(0.10,1.32,1.58)
+[Shot] Player Drive variant=0 ok=True top=0.34 side=-0.03 target=(-0.04,0.98) clr=0.162 T=0.41s rally=2
+[Shot] Rival Backspin variant=0 fault=False ok=True top=-1.05 side=-0.06 target=(-0.47,-0.74) clr=0.455 T=0.70s rally=3
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=-0.10 target=(-0.05,1.11) clr=0.318 T=0.50s rally=4
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=0.02 target=(0.37,-0.87) clr=0.138 T=0.45s rally=5
+[Shot] Player Drive variant=0 ok=True top=0.46 side=-0.03 target=(-0.04,0.87) clr=0.100 T=0.42s rally=6
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.12 target=(-0.54,-0.95) clr=0.118 T=0.44s rally=7
+[Shot] Player Drive variant=1 ok=True top=0.46 side=0.04 target=(0.06,0.96) clr=0.095 T=0.42s rally=8
+[Point] PLAYER +1 — WINNER! (8-shot rally — brilliant table tennis!) → 8-4
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.00,0.85) clr=0.228 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Backspin variant=1 fault=False ok=True top=-1.05 side=-0.07 target=(-0.39,-0.56) clr=0.481 T=0.70s rally=2
+[Shot] Player Drive variant=1 ok=True top=0.34 side=-0.06 target=(-0.10,0.94) clr=0.313 T=0.42s rally=3
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.17 target=(0.48,-1.18) clr=0.303 T=0.56s rally=4
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 8-5
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.02,0.94) clr=0.213 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.01 target=(-0.50,-0.90) clr=0.187 T=0.46s rally=2
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.02 target=(0.03,0.97) clr=0.115 T=0.41s rally=3
+[Shot] Rival Drive variant=1 fault=False ok=True top=0.32 side=0.14 target=(0.51,-1.03) clr=0.140 T=0.46s rally=4
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 8-6
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(-0.36,-0.81) clr=0.238 t=0.98s start=(-0.10,1.32,1.58)
+[Shot] Player Drive variant=1 ok=True top=0.34 side=-0.10 target=(-0.22,0.90) clr=0.157 T=0.41s rally=2
+[Shot] Rival Drive variant=2 fault=False ok=True top=0.32 side=0.14 target=(-0.46,-0.85) clr=0.149 T=0.46s rally=3
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.01 target=(-0.01,0.91) clr=0.099 T=0.40s rally=4
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 9-6
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(-0.49,-0.90) clr=0.256 t=0.87s start=(0.10,1.32,1.58)
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=-0.18 target=(-0.20,1.14) clr=0.243 T=0.50s rally=2
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 10-6
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.01,0.89) clr=0.221 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Topspin variant=1 fault=False ok=True top=1.12 side=0.26 target=(-0.55,-1.17) clr=0.320 T=0.57s rally=2
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=0.06 target=(0.13,0.70) clr=0.328 T=0.62s rally=3
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.18 target=(0.58,-1.06) clr=0.369 T=0.56s rally=4
+[Shot] Player Drive variant=0 ok=True top=0.46 side=-0.04 target=(-0.12,0.94) clr=0.096 T=0.37s rally=5
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 11-6
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=-0.55 target=(-0.46,-1.12) clr=0.181 t=0.96s start=(0.10,1.32,1.58)
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.00 target=(-0.02,0.99) clr=0.127 T=0.41s rally=2
+[Shot] Rival Drive variant=1 fault=False ok=True top=0.32 side=0.17 target=(0.43,-1.02) clr=0.148 T=0.46s rally=3
+[Shot] Player Drive variant=0 ok=True top=0.34 side=-0.03 target=(-0.07,0.94) clr=0.081 T=0.40s rally=4
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 1-0
+[Serve] Rival REVERSE PENDULUM ok=True top=-0.42 side=-0.80 target=(-0.32,-0.90) clr=0.255 t=1.12s start=(0.10,1.32,1.58)
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.02 target=(0.06,1.02) clr=0.167 T=0.41s rally=2
+[Shot] Rival Smash variant=1 fault=False ok=True top=0.16 side=0.00 target=(0.45,-1.12) clr=0.058 T=0.34s rally=3
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 1-1
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.00,0.93) clr=0.215 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Topspin variant=1 fault=False ok=True top=1.12 side=0.26 target=(-0.55,-1.10) clr=0.304 T=0.57s rally=2
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.06 target=(0.10,0.89) clr=0.105 T=0.41s rally=3
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 2-1
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.01,0.92) clr=0.217 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Drive variant=1 fault=False ok=True top=0.32 side=-0.19 target=(-0.47,-0.94) clr=0.194 T=0.46s rally=2
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=-0.03 target=(0.04,1.08) clr=0.195 T=0.50s rally=3
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 3-1
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=-0.55 target=(-0.43,-1.15) clr=0.173 t=0.96s start=(0.10,1.32,1.58)
+[Shot] Player Backspin variant=1 ok=True top=-1.11 side=0.00 target=(0.02,0.62) clr=0.271 T=0.58s rally=2
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.22 target=(0.42,-1.20) clr=0.405 T=0.57s rally=3
+[Shot] Player Backspin variant=0 ok=True top=-1.11 side=-0.04 target=(-0.11,0.71) clr=0.264 T=0.57s rally=4
+[Shot] Rival Topspin variant=1 fault=False ok=True top=1.12 side=0.21 target=(-0.42,-1.12) clr=0.347 T=0.55s rally=5
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=0.02 target=(0.05,0.64) clr=0.277 T=0.59s rally=6
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.24 target=(0.43,-1.15) clr=0.358 T=0.54s rally=7
+[Shot] Player Backspin variant=0 ok=True top=-1.05 side=-0.03 target=(-0.11,0.63) clr=0.250 T=0.58s rally=8
+[Shot] Rival Smash variant=1 fault=False ok=True top=0.16 side=-0.06 target=(0.51,-1.01) clr=0.136 T=0.31s rally=9
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 3-2
+[Serve] Rival PENDULUM ok=True top=-0.45 side=-0.80 target=(0.45,-0.92) clr=0.256 t=0.87s start=(0.10,1.32,1.58)
+[Shot] Player Drive variant=0 ok=True top=0.34 side=0.05 target=(0.12,0.99) clr=0.153 T=0.41s rally=2
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.10 target=(0.52,-0.91) clr=0.145 T=0.46s rally=3
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=0.00 target=(-0.12,1.07) clr=0.174 T=0.50s rally=4
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 4-2
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.01,0.94) clr=0.212 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Drive variant=1 fault=False ok=True top=0.32 side=-0.08 target=(-0.46,-1.07) clr=0.202 T=0.46s rally=2
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.03 target=(0.08,0.93) clr=0.099 T=0.41s rally=3
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 5-2
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.02,0.92) clr=0.217 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=0.17 target=(0.35,-0.94) clr=0.194 T=0.46s rally=2
+[Shot] Player Backspin variant=0 ok=True top=-1.11 side=-0.01 target=(-0.04,0.64) clr=0.269 T=0.58s rally=3
+[Shot] Rival Drive variant=2 fault=False ok=True top=0.32 side=0.14 target=(0.46,-0.93) clr=0.254 T=0.46s rally=4
+[Shot] Player Backspin variant=0 ok=True top=-1.11 side=-0.03 target=(-0.08,0.75) clr=0.290 T=0.56s rally=5
+[Shot] Rival Topspin variant=1 fault=False ok=True top=1.12 side=-0.30 target=(0.54,-0.98) clr=0.321 T=0.54s rally=6
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=-0.05 target=(-0.18,1.14) clr=0.198 T=0.48s rally=7
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 6-2
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=0.55 target=(-0.42,-1.10) clr=0.177 t=0.99s start=(0.10,1.32,1.58)
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.00 target=(0.01,0.87) clr=0.119 T=0.41s rally=2
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.22 target=(0.48,-1.00) clr=0.245 T=0.57s rally=3
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=0.01 target=(-0.10,1.08) clr=0.183 T=0.50s rally=4
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 7-2
+[Serve] Rival PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.37,-0.90) clr=0.223 t=0.95s start=(-0.10,1.32,1.58)
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.02 target=(0.05,0.89) clr=0.139 T=0.41s rally=2
+[Shot] Rival Backspin variant=1 fault=False ok=True top=-1.05 side=-0.05 target=(0.34,-0.69) clr=0.447 T=0.70s rally=3
+[Shot] Player Backspin variant=0 ok=True top=-1.05 side=0.02 target=(0.03,0.66) clr=0.455 T=0.61s rally=4
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=0.21 target=(-0.54,-1.14) clr=0.438 T=0.55s rally=5
+[Shot] Player Topspin variant=1 ok=True top=1.27 side=0.03 target=(0.16,1.04) clr=0.164 T=0.45s rally=6
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 8-2
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.02,0.94) clr=0.213 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Smash variant=0 fault=False ok=True top=0.16 side=-0.10 target=(0.56,-0.98) clr=0.086 T=0.34s rally=2
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=-0.11 target=(-0.31,1.08) clr=0.160 T=0.52s rally=3
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 9-2
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.01,0.90) clr=0.220 t=0.95s start=(-0.06,1.32,-1.56)
+[Shot] Rival Backspin variant=0 fault=False ok=True top=-1.05 side=-0.07 target=(-0.38,-0.72) clr=0.534 T=0.70s rally=2
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=-0.13 target=(-0.16,1.14) clr=0.353 T=0.50s rally=3
+[Shot] Rival Drive variant=2 fault=False ok=True top=0.32 side=0.03 target=(0.47,-1.04) clr=0.171 T=0.46s rally=4
+[Point] RIVAL +1 — POINT LOST (The ball flew past you) → 9-3
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(0.40,-0.86) clr=0.282 t=1.17s start=(0.10,1.32,1.58)
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=0.00 target=(-0.09,1.08) clr=0.266 T=0.50s rally=2
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.13 target=(-0.37,-0.97) clr=0.161 T=0.46s rally=3
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=0.01 target=(0.03,0.73) clr=0.318 T=0.61s rally=4
+[Film] done remaining=1 pTop=True pChop=True pDrive=True pSmash=False pServe=True rTop=True rChop=True rDrive=True rSmash=True rServe=True
+[Shot] Rival Topspin variant=0 fault=True ok=True top=0.20 side=0.00 target=(0.51,-1.07) clr=0.000 T=0.62s rally=5
+Thread 0x171317000 may have been prematurely finalized
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+Thread 0x1701d7000 may have been prematurely finalized
+Thread 0x170033000 may have been prematurely finalized
+Thread 0x1700bf000 may have been prematurely finalized
+Thread 0x17014b000 may have been prematurely finalized
+CodeReloadManager destroyed

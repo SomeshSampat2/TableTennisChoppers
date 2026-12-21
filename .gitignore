@@ -1,0 +1,59 @@
+# Unity generated
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+!Captures/final/logs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# IDE / tool generated
+.idea/
+.vscode/
+.vs/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+sysinfo.txt
+crashlytics-build.properties
+.utmp/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.ipa
+
+# Gradle / Android leftovers
+.gradle/
+
+# Signing keystores & credentials — never commit
+*.keystore
+*.jks
+Keystore/
+creds.txt
+
+# Python / misc
+__pycache__/
+*.pyc
+*.log
+!Captures/final/logs/*.log
+mono_crash*

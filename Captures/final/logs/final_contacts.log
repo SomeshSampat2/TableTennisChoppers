@@ -1,0 +1,181 @@
+Mono path[0] = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/Managed'
+Mono config path = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+ preferred device: Apple M4 (high power)
+Metal devices available: 1
+0: Apple M4 (high power)
+Using device Apple M4 (high power)
+Initialize engine version: 6000.6.3f1 (45d8eee7de74)
+[EntityIdStore] init: VM path (explicit commit), pageSize=16384, blockCount=262144, entitiesPerBlock=1024, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Initializing Metal device caps: Apple M4
+Mac GPU Family: 2
+Apple GPU Family: 9
+MSL Version: 3.0
+Has Float MSAA: 1
+Has Float Filtering: 1
+ReadWrite Texture Tier: 2
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.004 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Metal RecreateSurface[0x10c756300]: surface size 1920x1080
+UnloadTime: 0.248750 ms
+[Arena] built meadow renderers=258 lights=3
+[Arena] built coast renderers=178 lights=3
+[Arena] built alpine renderers=423 lights=4
+[Table] nets=1 renderers=6 children=4
+[FirstPersonRig] Init (world-space contact rig)
+[OpponentPaddleRig] Init (world-space contact rig)
+[GameApp] Awake complete. scene ready.
+[GameApp] Arena meadow active. menu=True lights=3 renderers=258
+GPUResidentDrawer Disabled due to some configured Universal Renderers not using the Forward+ or Deferred+ rendering paths.
+[GameApp] Arena meadow active. menu=False lights=3 renderers=258
+[Match] Start vs RIKU TANAKA arena=meadow bestOf=3 career=False
+[GameApp] StartMatch vs RIKU TANAKA arena=meadow career=False auto=False speed=1
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.01,0.87) clr=0.269 t=1.17s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_Pendulum title=YOUR PENDULUM ball=(-0.060,1.323,-1.560) playerBlade=(-0.050,1.293,-1.571) oppBlade=(0.093,1.250,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_p_serve_0_Pendulum.png exists=True
+[ContactShot] p_serve Pendulum frozen=True tag=player_serve_Pendulum
+[Serve] Player REVERSE PENDULUM ok=True top=-0.42 side=0.80 target=(0.04,0.94) clr=0.213 t=0.95s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_ReversePendulum title=YOUR REVERSE PENDULUM ball=(-0.060,1.323,-1.560) playerBlade=(-0.070,1.293,-1.571) oppBlade=(0.095,1.238,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_p_serve_1_ReversePendulum.png exists=True
+[ContactShot] p_serve ReversePendulum frozen=True tag=player_serve_ReversePendulum
+[Serve] Player TOMAHAWK ok=True top=0.55 side=-0.55 target=(-0.03,1.10) clr=0.180 t=0.99s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_Tomahawk title=YOUR TOMAHAWK ball=(-0.060,1.323,-1.560) playerBlade=(-0.049,1.341,-1.587) oppBlade=(0.102,1.230,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_p_serve_2_Tomahawk.png exists=True
+[ContactShot] p_serve Tomahawk frozen=True tag=player_serve_Tomahawk
+[Serve] Player HOOK ok=True top=-0.12 side=0.95 target=(0.04,0.74) clr=0.233 t=0.90s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_Hook title=YOUR HOOK ball=(-0.060,1.323,-1.560) playerBlade=(-0.031,1.320,-1.577) oppBlade=(0.107,1.243,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_p_serve_3_Hook.png exists=True
+[ContactShot] p_serve Hook frozen=True tag=player_serve_Hook
+[Serve] Player GHOST CHOP ok=True top=-1.05 side=0.00 target=(-0.01,0.60) clr=0.274 t=1.05s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_GhostChop title=YOUR GHOST CHOP ball=(-0.060,1.323,-1.560) playerBlade=(-0.060,1.291,-1.572) oppBlade=(0.104,1.249,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_p_serve_4_GhostChop.png exists=True
+[ContactShot] p_serve GhostChop frozen=True tag=player_serve_GhostChop
+[Serve] Player FLICK PUNCH ok=True top=0.65 side=0.20 target=(-0.02,1.17) clr=0.106 t=0.97s start=(-0.06,1.22,-1.56)
+[ContactFreeze] shot=player_serve_FlickPunch title=YOUR FLICK PUNCH ball=(-0.060,1.223,-1.560) playerBlade=(-0.058,1.237,-1.591) oppBlade=(0.097,1.236,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_p_serve_5_FlickPunch.png exists=True
+[ContactShot] p_serve FlickPunch frozen=True tag=player_serve_FlickPunch
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(0.38,-0.81) clr=0.235 t=0.95s start=(0.10,1.32,1.58)
+[ContactFreeze] shot=rival_serve_Pendulum title=RIVAL PENDULUM ball=(0.100,1.323,1.580) playerBlade=(0.256,1.287,-2.268) oppBlade=(0.089,1.289,1.593)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_r_serve_0_Pendulum.png exists=True
+[ContactShot] r_serve Pendulum frozen=True tag=rival_serve_Pendulum
+[Serve] Rival REVERSE PENDULUM ok=True top=-0.42 side=-0.80 target=(0.41,-0.93) clr=0.224 t=0.90s start=(-0.10,1.32,1.58)
+[ContactFreeze] shot=rival_serve_ReversePendulum title=RIVAL REVERSE PENDULUM ball=(-0.100,1.323,1.580) playerBlade=(0.273,1.269,-2.267) oppBlade=(-0.089,1.289,1.593)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_r_serve_1_ReversePendulum.png exists=True
+[ContactShot] r_serve ReversePendulum frozen=True tag=rival_serve_ReversePendulum
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=0.55 target=(0.38,-1.14) clr=0.176 t=0.96s start=(-0.10,1.32,1.58)
+[ContactFreeze] shot=rival_serve_Tomahawk title=RIVAL TOMAHAWK ball=(-0.100,1.323,1.580) playerBlade=(0.265,1.291,-2.267) oppBlade=(-0.113,1.343,1.610)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_r_serve_2_Tomahawk.png exists=True
+[ContactShot] r_serve Tomahawk frozen=True tag=rival_serve_Tomahawk
+[Serve] Rival HOOK ok=True top=-0.12 side=0.95 target=(-0.34,-0.75) clr=0.267 t=0.84s start=(-0.10,1.32,1.58)
+[ContactFreeze] shot=rival_serve_Hook title=RIVAL HOOK ball=(-0.100,1.323,1.580) playerBlade=(0.262,1.274,-2.267) oppBlade=(-0.132,1.320,1.599)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_r_serve_3_Hook.png exists=True
+[ContactShot] r_serve Hook frozen=True tag=rival_serve_Hook
+[Serve] Rival GHOST CHOP ok=True top=-1.05 side=0.00 target=(-0.42,-0.60) clr=0.276 t=1.05s start=(-0.10,1.32,1.58)
+[ContactFreeze] shot=rival_serve_GhostChop title=RIVAL GHOST CHOP ball=(-0.100,1.323,1.580) playerBlade=(0.267,1.284,-2.267) oppBlade=(-0.100,1.288,1.593)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_r_serve_4_GhostChop.png exists=True
+[ContactShot] r_serve GhostChop frozen=True tag=rival_serve_GhostChop
+[Serve] Rival FLICK PUNCH ok=True top=0.65 side=0.20 target=(0.40,-1.13) clr=0.122 t=0.97s start=(0.10,1.22,1.58)
+[ContactFreeze] shot=rival_serve_FlickPunch title=RIVAL FLICK PUNCH ball=(0.100,1.223,1.580) playerBlade=(0.261,1.276,-2.262) oppBlade=(0.102,1.235,1.618)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_r_serve_5_FlickPunch.png exists=True
+[ContactShot] r_serve FlickPunch frozen=True tag=rival_serve_FlickPunch
+[GameApp] Arena meadow active. menu=False lights=3 renderers=258
+[Match] Start vs RIKU TANAKA arena=meadow bestOf=3 career=False
+[GameApp] StartMatch vs RIKU TANAKA arena=meadow career=False auto=True speed=1.8
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.01,0.96) clr=0.231 t=1.13s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_Pendulum title=YOUR PENDULUM ball=(-0.060,1.323,-1.560) playerBlade=(-0.050,1.293,-1.571) oppBlade=(0.095,1.244,1.600)
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.13 target=(0.41,-0.99) clr=0.222 T=0.46s rally=2
+[ContactFreeze] shot=rival_Drive title=RIVAL DRIVE ball=(-0.065,1.067,1.278) playerBlade=(0.275,1.282,-2.246) oppBlade=(-0.087,1.069,1.329)
+[Shot] Player Topspin variant=0 ok=True top=1.15 side=0.01 target=(-0.07,1.13) clr=0.203 T=0.50s rally=3
+[ContactFreeze] shot=player_Topspin title=YOUR TOPSPIN LOOP ball=(0.589,1.039,-1.774) playerBlade=(0.619,1.015,-1.829) oppBlade=(0.107,1.232,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_player_Topspin.png exists=True
+[ContactShot] player_Topspin frozen=True
+[ContactShot] OK player_Topspin
+[Point] PLAYER +1 — WINNER! (Heavy topspin does the damage) → 1-0
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(-0.01,0.89) clr=0.221 t=0.95s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_Pendulum title=YOUR PENDULUM ball=(-0.060,1.323,-1.560) playerBlade=(-0.050,1.293,-1.571) oppBlade=(0.099,1.230,1.600)
+[Shot] Rival Drive variant=1 fault=True ok=True top=0.20 side=0.00 target=(-0.53,-1.05) clr=0.000 T=0.62s rally=2
+[ContactFreeze] shot=rival_Drive title=RIVAL DRIVE ball=(-0.063,1.008,1.206) playerBlade=(0.256,1.280,-2.249) oppBlade=(-0.063,1.006,1.244)
+[Point] PLAYER +1 — POINT WON (RIKU sent it wide) → 2-0
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=-0.55 target=(-0.33,-1.02) clr=0.208 t=1.02s start=(-0.10,1.32,1.58)
+[ContactFreeze] shot=rival_serve_Tomahawk title=RIVAL TOMAHAWK ball=(-0.100,1.323,1.580) playerBlade=(0.270,1.288,-2.261) oppBlade=(-0.113,1.343,1.610)
+[Shot] Player Backspin variant=1 ok=True top=-1.05 side=0.00 target=(-0.02,0.59) clr=0.343 T=0.62s rally=2
+[ContactFreeze] shot=player_Backspin title=YOUR BACKSPIN CHOP ball=(-0.314,1.049,-1.476) playerBlade=(-0.322,1.052,-1.517) oppBlade=(0.106,1.238,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_player_Backspin.png exists=True
+[ContactShot] player_Backspin frozen=True
+[ContactShot] OK player_Backspin
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.21 target=(0.42,-0.99) clr=0.313 T=0.46s rally=3
+[ContactFreeze] shot=rival_Drive title=RIVAL DRIVE ball=(0.070,1.257,1.248) playerBlade=(0.172,1.274,-2.249) oppBlade=(0.052,1.258,1.297)
+[Shot] Player Drive variant=0 ok=True top=0.34 side=-0.03 target=(-0.07,0.92) clr=0.127 T=0.40s rally=4
+[ContactFreeze] shot=player_Drive title=YOUR DRIVE ball=(0.558,1.093,-1.755) playerBlade=(0.558,1.092,-1.789) oppBlade=(0.101,1.242,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_player_Drive.png exists=True
+[ContactShot] player_Drive frozen=True
+[ContactShot] OK player_Drive
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 3-0
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(0.51,-0.84) clr=0.289 t=1.17s start=(0.10,1.32,1.58)
+[ContactFreeze] shot=rival_serve_Pendulum title=RIVAL PENDULUM ball=(0.100,1.323,1.580) playerBlade=(0.275,1.280,-2.261) oppBlade=(0.089,1.289,1.593)
+[Shot] Player Smash variant=0 ok=True top=0.18 side=-0.06 target=(-0.43,1.09) clr=0.117 T=0.30s rally=2
+[ContactFreeze] shot=player_Smash title=YOUR SMASH ball=(0.462,1.137,-1.317) playerBlade=(0.462,1.148,-1.349) oppBlade=(0.100,1.234,1.600)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_player_Smash.png exists=True
+[ContactShot] player_Smash frozen=True
+[ContactShot] OK player_Smash
+[Point] PLAYER +1 — WINNER! (SMASHED! Too hot to handle) → 4-0
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.02,0.93) clr=0.214 t=0.95s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_Pendulum title=YOUR PENDULUM ball=(-0.060,1.323,-1.560) playerBlade=(-0.050,1.293,-1.572) oppBlade=(0.107,1.231,1.600)
+[Shot] Rival Topspin variant=0 fault=False ok=True top=1.12 side=-0.17 target=(0.42,-1.20) clr=0.309 T=0.57s rally=2
+[ContactFreeze] shot=rival_Topspin title=RIVAL TOPSPIN LOOP ball=(-0.034,1.010,1.252) playerBlade=(0.268,1.268,-2.250) oppBlade=(-0.074,0.975,1.318)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_rival_Topspin.png exists=True
+[ContactShot] rival_Topspin frozen=True
+[ContactShot] OK rival_Topspin
+[Shot] Player Drive variant=0 ok=True top=0.46 side=-0.08 target=(-0.17,0.96) clr=0.106 T=0.41s rally=3
+[ContactFreeze] shot=player_Drive title=YOUR DRIVE ball=(0.609,1.070,-2.080) playerBlade=(0.609,1.068,-2.114) oppBlade=(0.096,1.250,1.600)
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 5-0
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.02,0.82) clr=0.232 t=0.95s start=(-0.06,1.32,-1.56)
+[ContactFreeze] shot=player_serve_Pendulum title=YOUR PENDULUM ball=(-0.060,1.323,-1.560) playerBlade=(-0.050,1.293,-1.572) oppBlade=(0.106,1.248,1.600)
+[Shot] Rival Backspin variant=0 fault=False ok=True top=-1.05 side=0.12 target=(0.42,-0.60) clr=0.497 T=0.70s rally=2
+[ContactFreeze] shot=rival_Backspin title=RIVAL BACKSPIN CHOP ball=(-0.055,1.064,1.274) playerBlade=(0.271,1.279,-2.250) oppBlade=(-0.055,1.040,1.303)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_rival_Backspin.png exists=True
+[ContactShot] rival_Backspin frozen=True
+[ContactShot] OK rival_Backspin
+[Shot] Player Drive variant=0 ok=True top=0.34 side=0.08 target=(0.14,1.03) clr=0.315 T=0.42s rally=3
+[ContactFreeze] shot=player_Drive title=YOUR DRIVE ball=(0.524,1.304,-1.082) playerBlade=(0.524,1.303,-1.116) oppBlade=(0.093,1.242,1.600)
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=0.12 target=(-0.41,-0.96) clr=0.175 T=0.46s rally=4
+[ContactFreeze] shot=rival_Drive title=RIVAL DRIVE ball=(0.012,1.072,1.754) playerBlade=(0.429,1.286,-2.244) oppBlade=(0.012,1.070,1.792)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_rival_Drive.png exists=True
+[ContactShot] rival_Drive frozen=True
+[ContactShot] OK rival_Drive
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.06 target=(0.10,0.99) clr=0.097 T=0.40s rally=5
+[ContactFreeze] shot=player_Drive title=YOUR DRIVE ball=(-0.594,1.049,-2.017) playerBlade=(-0.595,1.047,-2.052) oppBlade=(0.100,1.246,1.600)
+[Point] PLAYER +1 — WINNER! (Placed with precision) → 6-0
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=0.55 target=(0.46,-1.15) clr=0.172 t=0.96s start=(0.10,1.32,1.58)
+[ContactFreeze] shot=rival_serve_Tomahawk title=RIVAL TOMAHAWK ball=(0.100,1.323,1.580) playerBlade=(0.247,1.274,-2.260) oppBlade=(0.087,1.344,1.610)
+[Shot] Player Drive variant=0 ok=True top=0.34 side=0.00 target=(0.00,1.00) clr=0.125 T=0.41s rally=2
+[ContactFreeze] shot=player_Drive title=YOUR DRIVE ball=(0.464,1.031,-1.646) playerBlade=(0.468,1.030,-1.682) oppBlade=(0.099,1.233,1.600)
+[Shot] Rival Smash variant=0 fault=False ok=True top=0.16 side=-0.09 target=(-0.49,-1.05) clr=0.065 T=0.37s rally=3
+[ContactFreeze] shot=rival_Smash title=RIVAL SMASH ball=(-0.150,0.978,1.863) playerBlade=(0.390,1.284,-2.245) oppBlade=(-0.195,1.054,1.930)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/contacts/contact_rival_Smash.png exists=True
+[ContactShot] rival_Smash frozen=True
+[ContactShot] OK rival_Smash
+[ContactMode] done
+Thread 0x16f4d3000 may have been prematurely finalized
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+Thread 0x16e163000 may have been prematurely finalized
+Thread 0x16e307000 may have been prematurely finalized
+Thread 0x16e393000 may have been prematurely finalized
+Thread 0x16e27b000 may have been prematurely finalized
+Thread 0x16e1ef000 may have been prematurely finalized
+CodeReloadManager destroyed

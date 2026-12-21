@@ -1,0 +1,410 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace TableTennisHigh.EditorTools
+{
+    public class TTHAssetPostprocessor : AssetPostprocessor
+    {
+        static bool IsRepeatTex(string f)
+        {
+            return f.StartsWith("ground_") || f.StartsWith("turf_") || f.StartsWith("bark_") || f.StartsWith("canvas_") ||
+                   f.StartsWith("wood_natural") || f.StartsWith("rock_") || f.StartsWith("hedge_") || f == "table_top_normal" ||
+                   f.StartsWith("detail_") || f.StartsWith("sail_");
+        }
+
+        void OnPreprocessTexture()
+        {
+            string p = assetPath.Replace("\\", "/");
+            if (p.Contains("/Resources/Sprites/"))
+            {
+                var ti = (TextureImporter)assetImporter;
+                string file = Path.GetFileNameWithoutExtension(p);
+                ti.textureType = TextureImporterType.Sprite;
+                ti.spriteImportMode = SpriteImportMode.Single;
+                ti.alphaIsTransparency = true;
+                ti.mipmapEnabled = false;
+                ti.sRGBTexture = true;
+                ti.filterMode = FilterMode.Bilinear;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.maxTextureSize = 2048;
+                ti.spritePixelsPerUnit = 100f;
+                ti.wrapMode = TextureWrapMode.Clamp;
+                Vector4 border = Vector4.zero;
+                if (file.StartsWith("ui_btn_") || file.StartsWith("ui_card") || file.StartsWith("ui_outline")) border = Vector4.one * 36;
+                else if (file.StartsWith("ui_chip")) border = Vector4.one * 28;
+                else if (file.StartsWith("ui_bar_")) border = Vector4.one * 10;
+                else if (file == "ui_pill") border = Vector4.one * 48;
+                else if (file.StartsWith("ui_stroke_r"))
+                {
+                    int r; int.TryParse(file.Substring("ui_stroke_r".Length), out r); border = Vector4.one * Mathf.Min(60, r + 8);
+                }
+                else if (file.StartsWith("ui_r"))
+                {
+                    int r; int.TryParse(file.Substring("ui_r".Length), out r); border = Vector4.one * Mathf.Min(60, r + 8);
+                }
+                ti.spriteBorder = border;
+                if (file == "ui_shadow") ti.spriteBorder = Vector4.one * 72;
+                return;
+            }
+            if (p.Contains("/Resources/Textures/"))
+            {
+                var ti = (TextureImporter)assetImporter;
+                string file = Path.GetFileNameWithoutExtension(p);
+                string ext = Path.GetExtension(p).ToLower();
+                bool hdr = file.StartsWith("sky_") || ext == ".hdr" || ext == ".exr";
+                bool normal = file.EndsWith("_normal") || file.Contains("_nor");
+                bool alpha = file.StartsWith("leaf_") || file.StartsWith("pine_") || file.StartsWith("fx_") || file.StartsWith("foam_") || file.StartsWith("sun_");
+                ti.maxTextureSize = 4096;
+                ti.anisoLevel = 8;
+                ti.mipmapEnabled = true;
+                ti.filterMode = FilterMode.Bilinear;
+                if (hdr)
+                {
+                    ti.textureType = TextureImporterType.Default;
+                    ti.sRGBTexture = false;
+                    ti.wrapMode = TextureWrapMode.Clamp;
+                    ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                    ti.maxTextureSize = 4096;
+                    ti.alphaSource = TextureImporterAlphaSource.None;
+                }
+                else if (normal)
+                {
+                    ti.textureType = TextureImporterType.NormalMap;
+                    ti.sRGBTexture = false;
+                    ti.wrapMode = IsRepeatTex(file) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                    ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                }
+                else
+                {
+                    ti.textureType = TextureImporterType.Default;
+                    ti.sRGBTexture = true;
+                    ti.wrapMode = IsRepeatTex(file) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                    ti.alphaIsTransparency = alpha;
+                    ti.alphaSource = alpha ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+                    ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                }
+                return;
+            }
+        }
+
+        void OnPreprocessAudio()
+        {
+            string p = assetPath.Replace("\\", "/");
+            if (!p.Contains("/Resources/Audio/")) return;
+            var ai = (AudioImporter)assetImporter;
+            string file = Path.GetFileNameWithoutExtension(p);
+            var s = ai.defaultSampleSettings;
+            if (file.StartsWith("amb_") || file.StartsWith("music_"))
+            {
+                s.loadType = AudioClipLoadType.Streaming;
+                s.compressionFormat = AudioCompressionFormat.Vorbis;
+                s.quality = 0.72f;
+            }
+            else
+            {
+                s.loadType = AudioClipLoadType.DecompressOnLoad;
+                s.compressionFormat = AudioCompressionFormat.ADPCM;
+                s.quality = 0.8f;
+            }
+            ai.defaultSampleSettings = s;
+            ai.forceToMono = false;
+            ai.loadInBackground = file.StartsWith("amb_") || file.StartsWith("music_");
+        }
+
+        void OnPreprocessModel()
+        {
+            string p = assetPath.Replace("\\", "/");
+            if (!p.Contains("/Resources/Models/")) return;
+            var mi = (ModelImporter)assetImporter;
+            mi.importAnimation = false;
+            mi.animationType = ModelImporterAnimationType.None;
+            mi.importBlendShapes = false;
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.meshCompression = ModelImporterMeshCompression.Off;
+            mi.isReadable = false;
+            mi.importNormals = ModelImporterNormals.Import;
+            mi.importTangents = ModelImporterTangents.CalculateMikk;
+            mi.generateSecondaryUV = false;
+        }
+    }
+
+    public static class TTHBuilder
+    {
+        const string Root = "Assets/TableTennisHigh";
+        const string ScenePath = "Assets/Scenes/Main.unity";
+
+        public static void BuildAll()
+        {
+            Debug.Log("[TTHBuilder] ===== BuildAll =====");
+            Directory.CreateDirectory("Assets/Scenes");
+            AssetDatabase.Refresh();
+            SetupPlayerSettings();
+            bool skipReimport = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tthnoreimport") >= 0;
+            if (skipReimport) { AssetDatabase.Refresh(); Debug.Log("[TTHBuilder] re-import skipped (fast code iteration)"); }
+            else ReimportResources();
+            SetupPipeline();
+            CreatePostProfile();
+            CreateScene();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[TTHBuilder] ===== BuildAll complete =====");
+        }
+
+        static void SetupPlayerSettings()
+        {
+            PlayerSettings.companyName = "Highline Studios";
+            PlayerSettings.productName = "Table Tennis Choppers";
+            PlayerSettings.bundleVersion = "2.3.0";
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            try
+            {
+                PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+                PlayerSettings.allowedAutorotateToPortrait = false;
+                PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+                PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+                PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            }
+            catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] orientation: " + e.Message); }
+            try { PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.highlinestudios.tabletennischoppers"); } catch { }
+            try { PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, "com.highlinestudios.tabletennischoppers"); } catch { }
+            try { PlayerSettings.SplashScreen.show = false; } catch { }
+            try
+            {
+                PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26;
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+                PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+                PlayerSettings.Android.blitType = AndroidBlitType.Auto;
+            }
+            catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] android settings: " + e.Message); }
+            try
+            {
+                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/Textures/app_icon_512.png");
+                if (icon != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { icon });
+                else Debug.LogWarning("[TTHBuilder] app_icon_512 missing");
+            }
+            catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] icon: " + e.Message); }
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Re-imports just the texture resources (fast asset-rule iteration without a full build).</summary>
+        public static void ReimportTextures()
+        {
+            AssetDatabase.Refresh();
+            int n = 0;
+            foreach (var f in Directory.GetFiles(Root + "/Resources/Textures", "*", SearchOption.TopDirectoryOnly))
+            {
+                if (f.EndsWith(".meta")) continue;
+                string ap = f.Replace("\\", "/");
+                if (AssetImporter.GetAtPath(ap) != null) { AssetDatabase.ImportAsset(ap, ImportAssetOptions.ForceUpdate); n++; }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[TTHBuilder] textures re-imported: " + n);
+        }
+
+        static void ReimportResources()
+        {
+            string[] dirs = { Root + "/Resources/Textures", Root + "/Resources/Sprites", Root + "/Resources/Audio", Root + "/Resources/Models", Root + "/Resources/Fonts", Root + "/Resources/Shaders" };
+            int n = 0;
+            foreach (var d in dirs)
+            {
+                if (!Directory.Exists(d)) continue;
+                foreach (var f in Directory.GetFiles(d, "*", SearchOption.AllDirectories))
+                {
+                    if (f.EndsWith(".meta")) continue;
+                    string ap = f.Replace("\\", "/");
+                    var imp = AssetImporter.GetAtPath(ap);
+                    if (imp != null)
+                    {
+                        AssetDatabase.ImportAsset(ap, ImportAssetOptions.ForceUpdate);
+                        n++;
+                    }
+                }
+            }
+            Debug.Log("[TTHBuilder] re-imported " + n + " resource files");
+        }
+
+        static void SetupPipeline()
+        {
+            var rp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
+            if (rp == null) { Debug.LogError("[TTHBuilder] PC_RPAsset missing"); return; }
+            GraphicsSettings.defaultRenderPipeline = rp;
+            int levels = QualitySettings.names.Length;
+            for (int i = 0; i < levels; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = rp;
+                QualitySettings.vSyncCount = 1;
+                QualitySettings.antiAliasing = 0;
+                QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+            }
+            QualitySettings.SetQualityLevel(Mathf.Min(levels - 1, 1), false);
+            try
+            {
+                var so = new SerializedObject(rp);
+                SetProp(so, "m_RequireDepthTexture", true);
+                SetProp(so, "m_RequireOpaqueTexture", false);
+                SetProp(so, "m_SupportsHDR", true);
+                SetProp(so, "m_AdditionalLightsPerObjectLimit", 8);
+                SetProp(so, "m_SoftShadowsSupported", true);
+                SetProp(so, "m_MainLightShadowmapResolution", 2048);
+                SetProp(so, "m_AdditionalLightsShadowmapResolution", 1024);
+                SetProp(so, "m_ShadowDistance", 55f);
+                SetProp(so, "m_ShadowCascadeCount", 3);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(rp);
+            }
+            catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] rp tweak: " + e.Message); }
+            try
+            {
+                var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/PC_Renderer.asset");
+                if (rd != null)
+                {
+                    rd.rendererFeatures.Clear();
+                    EditorUtility.SetDirty(rd);
+                    var so2 = new SerializedObject(rd);
+                    var feats = so2.FindProperty("m_RendererFeatures");
+                    if (feats != null) feats.ClearArray();
+                    SetProp(so2, "m_RenderingMode", 0);
+                    so2.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(rd);
+                }
+            }
+            catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] renderer tweak: " + e.Message); }
+            Debug.Log("[TTHBuilder] Pipeline set: " + (GraphicsSettings.defaultRenderPipeline != null) + " qualityLevels=" + levels);
+        }
+
+        static void SetProp(SerializedObject so, string name, object val)
+        {
+            var p = so.FindProperty(name);
+            if (p == null) return;
+            if (val is bool b) p.boolValue = b;
+            else if (val is int i) p.intValue = i;
+            else if (val is float f) p.floatValue = f;
+        }
+
+        static void CreatePostProfile()
+        {
+            string path = Root + "/Resources/TTHPostProfile.asset";
+            AssetDatabase.DeleteAsset(path);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+
+            var ca = ScriptableObject.CreateInstance<ColorAdjustments>();
+            ca.name = "ColorAdjustments";
+            ca.postExposure.Override(0.15f); ca.contrast.Override(10f); ca.saturation.Override(8f); ca.colorFilter.Override(Color.white); ca.hueShift.Override(0f);
+            AddComp(profile, ca);
+
+            var vg = ScriptableObject.CreateInstance<Vignette>();
+            vg.name = "Vignette";
+            vg.intensity.Override(0.12f); vg.smoothness.Override(0.45f); vg.rounded.Override(false); vg.color.Override(Color.black);
+            AddComp(profile, vg);
+
+            var wb = ScriptableObject.CreateInstance<WhiteBalance>();
+            wb.name = "WhiteBalance";
+            wb.temperature.Override(0f); wb.tint.Override(0f);
+            AddComp(profile, wb);
+
+            var grain = ScriptableObject.CreateInstance<FilmGrain>();
+            grain.name = "FilmGrain";
+            grain.type.Override(FilmGrainLookup.Thin1); grain.intensity.Override(0.07f); grain.response.Override(0.8f);
+            AddComp(profile, grain);
+
+            var tm = ScriptableObject.CreateInstance<Tonemapping>();
+            tm.name = "Tonemapping";
+            tm.mode.Override(TonemappingMode.ACES);
+            AddComp(profile, tm);
+
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[TTHBuilder] Post profile created with " + profile.components.Count + " components");
+        }
+
+        static void AddComp(VolumeProfile profile, VolumeComponent c)
+        {
+            c.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+            profile.components.Add(c);
+            AssetDatabase.AddObjectToAsset(c, profile);
+        }
+
+        static void CreateScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var go = new GameObject("GameApp");
+            go.AddComponent<GameApp>();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            Debug.Log("[TTHBuilder] Scene saved: " + ScenePath);
+        }
+
+        public static void BuildMac()
+        {
+            BuildAll();
+            BuildPlayerMac();
+        }
+
+        /// <summary>Fast code-only iteration build: skips asset re-import and scene rebuild.</summary>
+        public static void BuildMacFast()
+        {
+            AssetDatabase.Refresh();
+            BuildPlayerMac();
+        }
+
+        static void BuildPlayerMac()
+        {
+            Directory.CreateDirectory("Builds/Mac");
+            var opts = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = "Builds/Mac/TableTennisChoppers.app",
+                target = BuildTarget.StandaloneOSX,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(opts);
+            Debug.Log("[TTHBuilder] Mac build result=" + report.summary.result + " size=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
+        }
+
+        public static void BuildAndroid()
+        {
+            Directory.CreateDirectory("Builds/Android");
+            var opts = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = "Builds/Android/TableTennisChoppers.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            };
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+            var report = BuildPipeline.BuildPlayer(opts);
+            Debug.Log("[TTHBuilder] Android build result=" + report.summary.result + " size=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
+        }
+
+        public static void DumpInfo()
+        {
+            foreach (var path in new[] { "Assets/TableTennisHigh/Resources/Models/table.fbx", "Assets/TableTennisHigh/Resources/Models/paddle.fbx", "Assets/TableTennisHigh/Resources/Models/tree_oak.fbx", "Assets/TableTennisHigh/Resources/Models/bench.fbx" })
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (go == null) { Debug.Log("[Dump] missing " + path); continue; }
+                Debug.Log("[Dump] " + path + " rootScale=" + go.transform.localScale + " rot=" + go.transform.localEulerAngles);
+                foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                {
+                    var mf = t.GetComponent<MeshFilter>();
+                    if (mf != null && mf.sharedMesh != null)
+                    {
+                        var m = mf.sharedMesh;
+                        var mr = t.GetComponent<MeshRenderer>();
+                        Debug.Log("[Dump]   " + t.name + " localScale=" + t.localScale + " rot=" + t.localEulerAngles + " pos=" + t.localPosition + " meshBounds=" + m.bounds + " subMats=" + (mr != null ? string.Join(",", System.Array.ConvertAll(mr.sharedMaterials, x => x != null ? x.name : "null")) : ""));
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,134 @@
+Mono path[0] = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/Managed'
+Mono config path = '/Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+ preferred device: Apple M4 (high power)
+Metal devices available: 1
+0: Apple M4 (high power)
+Using device Apple M4 (high power)
+Initialize engine version: 6000.6.3f1 (45d8eee7de74)
+[EntityIdStore] init: VM path (explicit commit), pageSize=16384, blockCount=262144, entitiesPerBlock=1024, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Builds/Mac/TableTennisChoppers.app/Contents/Resources/Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Initializing Metal device caps: Apple M4
+Mac GPU Family: 2
+Apple GPU Family: 9
+MSL Version: 3.0
+Has Float MSAA: 1
+Has Float Filtering: 1
+ReadWrite Texture Tier: 2
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Metal RecreateSurface[0x10e966300]: surface size 1920x1080
+UnloadTime: 0.253666 ms
+[Arena] built meadow renderers=258 lights=3
+[Arena] built coast renderers=178 lights=3
+[Arena] built alpine renderers=423 lights=4
+[Table] nets=1 renderers=6 children=4
+[FirstPersonRig] Init (world-space contact rig)
+[OpponentPaddleRig] Init (world-space contact rig)
+[GameApp] Awake complete. scene ready.
+[GameApp] Arena meadow active. menu=True lights=3 renderers=258
+GPUResidentDrawer Disabled due to some configured Universal Renderers not using the Forward+ or Deferred+ rendering paths.
+[GameApp] Arena meadow active. menu=False lights=3 renderers=258
+[Match] Start vs RIKU TANAKA arena=meadow bestOf=3 career=False
+[GameApp] StartMatch vs RIKU TANAKA arena=meadow career=False auto=False speed=1
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_0_Pendulum_a_ready.png exists=True
+[Serve] Player PENDULUM ok=True top=-0.45 side=-0.80 target=(0.02,0.88) clr=0.223 t=0.95s start=(-0.06,1.32,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_0_Pendulum_b_toss.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_0_Pendulum_c_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_0_Pendulum_d_flight.png exists=True
+[Shot] Rival Drive variant=0 fault=False ok=True top=0.32 side=-0.11 target=(0.49,-0.85) clr=0.191 T=0.46s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_0_Pendulum_e_bounce.png exists=True
+[ServeShot] player Pendulum solved=True clr=0.223
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_1_ReversePendulum_a_ready.png exists=True
+[Serve] Player REVERSE PENDULUM ok=True top=-0.42 side=0.80 target=(0.01,0.94) clr=0.212 t=0.95s start=(-0.06,1.32,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_1_ReversePendulum_b_toss.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_1_ReversePendulum_c_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_1_ReversePendulum_d_flight.png exists=True
+[Shot] Rival Drive variant=2 fault=False ok=True top=0.32 side=0.11 target=(-0.56,-1.04) clr=0.205 T=0.46s rally=2
+[Shot] Player Topspin variant=1 ok=True top=1.15 side=0.01 target=(0.12,1.04) clr=0.181 T=0.50s rally=3
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_1_ReversePendulum_e_bounce.png exists=True
+[ServeShot] player ReversePendulum solved=True clr=0.212
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_2_Tomahawk_a_ready.png exists=True
+[Serve] Player TOMAHAWK ok=True top=0.55 side=-0.55 target=(-0.02,1.09) clr=0.183 t=0.99s start=(-0.06,1.32,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_2_Tomahawk_b_toss.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_2_Tomahawk_c_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_2_Tomahawk_d_flight.png exists=True
+[Shot] Rival Smash variant=0 fault=False ok=True top=0.16 side=-0.04 target=(0.46,-1.03) clr=0.075 T=0.34s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_2_Tomahawk_e_bounce.png exists=True
+[ServeShot] player Tomahawk solved=True clr=0.183
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_3_Hook_a_ready.png exists=True
+[Serve] Player HOOK ok=True top=-0.12 side=0.95 target=(0.05,0.72) clr=0.233 t=0.90s start=(-0.06,1.32,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_3_Hook_b_toss.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_3_Hook_c_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_3_Hook_d_flight.png exists=True
+[Shot] Rival Drive variant=2 fault=False ok=True top=0.32 side=-0.17 target=(-0.45,-1.09) clr=0.232 T=0.46s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_3_Hook_e_bounce.png exists=True
+[ServeShot] player Hook solved=True clr=0.233
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_4_GhostChop_a_ready.png exists=True
+[Serve] Player GHOST CHOP ok=True top=-1.05 side=0.00 target=(-0.01,0.56) clr=0.276 t=1.05s start=(-0.06,1.32,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_4_GhostChop_b_toss.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_4_GhostChop_c_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_4_GhostChop_d_flight.png exists=True
+[Shot] Rival Topspin variant=1 fault=False ok=True top=1.12 side=-0.27 target=(0.46,-1.07) clr=0.320 T=0.57s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_4_GhostChop_e_bounce.png exists=True
+[ServeShot] player GhostChop solved=True clr=0.276
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_5_FlickPunch_a_ready.png exists=True
+[Serve] Player FLICK PUNCH ok=True top=0.65 side=0.20 target=(-0.02,1.10) clr=0.126 t=0.97s start=(-0.06,1.22,-1.56)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_5_FlickPunch_b_toss.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_5_FlickPunch_c_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_5_FlickPunch_d_flight.png exists=True
+[Shot] Rival Topspin variant=1 fault=False ok=True top=1.12 side=-0.22 target=(0.51,-0.99) clr=0.268 T=0.57s rally=2
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/serve_5_FlickPunch_e_bounce.png exists=True
+[ServeShot] player FlickPunch solved=True clr=0.126
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_0_Pendulum_a_ready.png exists=True
+[Serve] Rival PENDULUM ok=True top=-0.45 side=0.80 target=(-0.43,-0.88) clr=0.259 t=0.87s start=(-0.10,1.32,1.58)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_0_Pendulum_b_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_0_Pendulum_c_flight.png exists=True
+[ServeShot] rival Pendulum solved=True clr=0.259
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_1_ReversePendulum_a_ready.png exists=True
+[Serve] Rival REVERSE PENDULUM ok=True top=-0.42 side=-0.80 target=(0.44,-0.88) clr=0.260 t=0.87s start=(0.10,1.32,1.58)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_1_ReversePendulum_b_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_1_ReversePendulum_c_flight.png exists=True
+[ServeShot] rival ReversePendulum solved=True clr=0.260
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_2_Tomahawk_a_ready.png exists=True
+[Serve] Rival TOMAHAWK ok=True top=0.55 side=-0.55 target=(0.48,-1.10) clr=0.183 t=0.91s start=(-0.10,1.32,1.58)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_2_Tomahawk_b_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_2_Tomahawk_c_flight.png exists=True
+[ServeShot] rival Tomahawk solved=True clr=0.183
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_3_Hook_a_ready.png exists=True
+[Serve] Rival HOOK ok=True top=-0.12 side=-0.95 target=(0.34,-0.77) clr=0.236 t=0.89s start=(-0.10,1.32,1.58)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_3_Hook_b_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_3_Hook_c_flight.png exists=True
+[ServeShot] rival Hook solved=True clr=0.236
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_4_GhostChop_a_ready.png exists=True
+[Serve] Rival GHOST CHOP ok=True top=-1.05 side=0.00 target=(-0.43,-0.60) clr=0.275 t=1.05s start=(0.10,1.32,1.58)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_4_GhostChop_b_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_4_GhostChop_c_flight.png exists=True
+[ServeShot] rival GhostChop solved=True clr=0.275
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_5_FlickPunch_a_ready.png exists=True
+[Serve] Rival FLICK PUNCH ok=True top=0.65 side=-0.20 target=(-0.43,-1.15) clr=0.115 t=0.95s start=(0.10,1.22,1.58)
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_5_FlickPunch_b_strike.png exists=True
+[TTHSHOT] /Users/someshsampat/Documents/UnityProjects/TableTennisHigh/Captures/final/serves/rival_5_FlickPunch_c_flight.png exists=True
+[ServeShot] rival FlickPunch solved=True clr=0.115
+[Shot] Player Drive variant=1 ok=True top=0.34 side=0.01 target=(-0.01,0.90) clr=0.116 T=0.42s rally=2
+Thread 0x16d367000 may have been prematurely finalized
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+Thread 0x16c227000 may have been prematurely finalized
+Thread 0x16c083000 may have been prematurely finalized
+Thread 0x16c19b000 may have been prematurely finalized
+Thread 0x16c10f000 may have been prematurely finalized
+CodeReloadManager destroyed
