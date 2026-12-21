@@ -160,9 +160,10 @@ namespace TableTennisHigh.EditorTools
 
         static void SetupPlayerSettings()
         {
-            PlayerSettings.companyName = "Highline Studios";
+            PlayerSettings.companyName = "Innovate Labs";
             PlayerSettings.productName = "Table Tennis Choppers";
-            PlayerSettings.bundleVersion = "2.3.0";
+            PlayerSettings.bundleVersion = "1.0.0";            // Play Store versionName
+            PlayerSettings.Android.bundleVersionCode = 100;    // Play Store versionCode
             PlayerSettings.colorSpace = ColorSpace.Linear;
             try
             {
@@ -173,8 +174,8 @@ namespace TableTennisHigh.EditorTools
                 PlayerSettings.allowedAutorotateToLandscapeRight = true;
             }
             catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] orientation: " + e.Message); }
-            try { PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.highlinestudios.tabletennischoppers"); } catch { }
-            try { PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, "com.highlinestudios.tabletennischoppers"); } catch { }
+            try { PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.innovatelabs.tabletennischoppers"); } catch { }
+            try { PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, "com.innovatelabs.tabletennischoppers"); } catch { }
             try { PlayerSettings.SplashScreen.show = false; } catch { }
             try
             {
@@ -369,6 +370,56 @@ namespace TableTennisHigh.EditorTools
             };
             var report = BuildPipeline.BuildPlayer(opts);
             Debug.Log("[TTHBuilder] Mac build result=" + report.summary.result + " size=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
+        }
+
+        // ------------------------------------------------------------------
+        // Play Store release signing — upload key lives in gitignored Keystore/
+        // ------------------------------------------------------------------
+        const string ReleaseKeystorePath = "Keystore/tabletennischoppers-upload.keystore";
+        const string ReleaseCredsPath = "Keystore/creds.txt";
+        const string ReleaseKeyAlias = "tabletennischoppers";
+
+        static void ApplyReleaseSigning()
+        {
+            // Secrets stay out of ProjectSettings.asset and version control: the keystore and
+            // creds.txt ("storePass|keyPass") are read at build time from the gitignored Keystore/.
+            string fullKs = Path.GetFullPath(ReleaseKeystorePath);
+            if (!File.Exists(fullKs) || !File.Exists(ReleaseCredsPath))
+                throw new System.Exception("Release signing material missing: " + ReleaseKeystorePath + " and " + ReleaseCredsPath + " are required (see the keystoreAlises repo).");
+            var parts = File.ReadAllText(ReleaseCredsPath).Trim().Split('|');
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = fullKs;
+            PlayerSettings.Android.keystorePass = parts[0];
+            PlayerSettings.Android.keyaliasName = ReleaseKeyAlias;
+            PlayerSettings.Android.keyaliasPass = parts.Length > 1 ? parts[1] : parts[0];
+            Debug.Log("[TTHBuilder] Signing with upload keystore: " + ReleaseKeystorePath + " alias=" + ReleaseKeyAlias);
+        }
+
+        /// <summary>Signed Play Store release APK (versionName 1.0.0, versionCode 100, com.innovatelabs.tabletennischoppers).
+        /// Unity -batchmode -nographics -projectPath . -buildTarget Android -executeMethod TableTennisHigh.EditorTools.TTHBuilder.BuildAndroidRelease -quit</summary>
+        public static void BuildAndroidRelease() { BuildAndroidReleaseInternal(false); }
+
+        /// <summary>Signed Play Store release AAB (same upload key, version and package as the release APK).</summary>
+        public static void BuildAndroidReleaseBundle() { BuildAndroidReleaseInternal(true); }
+
+        static void BuildAndroidReleaseInternal(bool appBundle)
+        {
+            SetupPlayerSettings();
+            ApplyReleaseSigning();
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+            EditorUserBuildSettings.buildAppBundle = appBundle;
+            Directory.CreateDirectory("Builds/Android");
+            string ext = appBundle ? "aab" : "apk";
+            string outPath = "Builds/Android/TableTennisChoppers-" + PlayerSettings.bundleVersion + "-release." + ext;
+            var args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "-buildOutput") outPath = args[i + 1];
+            var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = outPath, target = BuildTarget.Android, options = BuildOptions.None };
+            var report = BuildPipeline.BuildPlayer(opts);
+            Debug.Log("[TTHBuilder] Release " + ext.ToUpper() + " result=" + report.summary.result + " size=" + report.summary.totalSize + " errors=" + report.summary.totalErrors + " -> " + outPath);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new System.Exception("Release " + ext.ToUpper() + " build failed: " + report.summary.result + " errors=" + report.summary.totalErrors);
         }
 
         public static void BuildAndroid()

@@ -1,4 +1,4 @@
-# Table Tennis Choppers — Natural Edition (v2.3.0)
+# Table Tennis Choppers — Natural Edition (v1.0.0 · Play Store release)
 
 **Table Tennis Choppers** is a polished, character-free, first-person 3D table tennis game for mobile and desktop, built in **Unity 6 (6000.6.3f1, URP 17.6)** with a reproducible Blender + Python art pipeline.
 
@@ -7,7 +7,7 @@ You see only your own paddle in front of you and your rival's paddle waiting acr
 Master six distinct serves, climb the **Road to High** career ladder across **eleven** rivals — including Indian final boss **Arjun Mehta "The Bengal Tiger"** — charge **HIGH GEAR**, and collect pro paddles in the Locker.
 
 **v2.3 is the "Table Tennis Choppers" identity & polish pass:**
-- **Renamed to Table Tennis Choppers everywhere** — main-menu logo and top bar, brand emblem, app icon, window/app name (`Table Tennis Choppers`), bundle id (`com.highlinestudios.tabletennischoppers`), save key (`TTC_Save_v2`), table watermarks, apron plates, net tape, match ball prints, court signboards, HUD team name, VS intro, rival file and career-complete copy, README and capture sets.
+- **Renamed to Table Tennis Choppers everywhere** — main-menu logo and top bar, brand emblem, app icon, window/app name (`Table Tennis Choppers`), package id (`com.innovatelabs.tabletennischoppers`), save key (`TTC_Save_v2`), table watermarks, apron plates, net tape, match ball prints, court signboards, HUD team name, VS intro, rival file and career-complete copy, README and capture sets.
 - **Empty, real-world rackets** — every rubber face is now a plain pro topsheet (pimple grain, moulded sheen, zero print): no wordmarks or labels on any paddle, in first-person, on the rival's paddle, on the menu diorama, in the Locker and on Quick Match cards.
 - **Locker card alignment fixed** — the action button no longer collides with the stats: each card now shows a tidy three-row stat sheet (POWER / SPIN / CONTROL) with the CTA button anchored clear at the bottom-right.
 - **Main-menu whitish fog removed** — the cream side-wash overlay is gone; the living 3D court now fills the screen while the logo, brand and tagline stay crisp with forest outlines and shadows.
@@ -25,9 +25,11 @@ Master six distinct serves, climb the **Road to High** career ladder across **el
 
 ## Play it now
 
+> **Release 1.0.0 (`release/1.0.0`)** — first Play Store release. Package `com.innovatelabs.tabletennischoppers`, version name `1.0.0`, version code `100`, signed with the Innovate Labs upload key (stored in the private `keystoreAlises` vault). Signed artifacts: [`Builds/Android/TableTennisChoppers-1.0.0-release.apk`](Builds/Android/TableTennisChoppers-1.0.0-release.apk) (direct install / testing) and `TableTennisChoppers-1.0.0-release.aab` (Play Console upload, attached to the `v1.0.0` GitHub release).
+
 | Platform | Build |
 |---|---|
-| **Android** (min SDK 26, ARMv7 + ARM64, IL2CPP) | [`Builds/Android/TableTennisChoppers.apk`](Builds/Android/TableTennisChoppers.apk) |
+| **Android** (min SDK 26, ARMv7 + ARM64, IL2CPP) | [`Builds/Android/TableTennisChoppers-1.0.0-release.apk`](Builds/Android/TableTennisChoppers-1.0.0-release.apk) |
 | **macOS** (Apple Silicon) | [`Builds/Mac/TableTennisChoppers.app`](Builds/Mac/TableTennisChoppers.app) |
 | **Unity project** | Open this folder with Unity **6000.6.3f1** and load `Assets/Scenes/Main.unity` |
 
@@ -225,15 +227,31 @@ Unity -batchmode -nographics -projectPath . \
 # output: Builds/Mac/TableTennisChoppers.app
 ```
 
-### Build Android APK
+### Build signed Play Store release (APK / AAB)
+
+The upload keystore and its passwords are **not** in this repo. Restore them from the private `keystoreAlises` vault:
 
 ```bash
-Unity -batchmode -nographics -projectPath . -buildTarget Android \
-  -executeMethod TableTennisHigh.EditorTools.TTHBuilder.BuildAndroid -quit
-# output: Builds/Android/TableTennisChoppers.apk
+mkdir -p Keystore
+cp <keystoreAlises>/TableTennisChoppers/tabletennischoppers-upload.keystore Keystore/
+printf '<storePass>|<keyPass>' > Keystore/creds.txt   # passwords are in the private keystoreAlises vault (gitignored)
 ```
 
-`TTHBuilder` configures player settings (product name `Table Tennis Choppers`, bundle version `2.3.0`, bundle id `com.highlinestudios.tabletennischoppers`, landscape auto-rotation, Android min SDK 26 / ARMv7 + ARM64 / IL2CPP, app icon), re-imports every resource with the project's custom import rules (sprites + 9-slice borders, HDRI/normal/alpha handling for `leaf_`, `pine_`, `fx_`, `foam_`, `sun_` textures, repeat wrapping for `detail_`, `sail_`, `ground_`, `turf_`, `bark_`, `rock_`, `hedge_` and `canvas_` textures, audio, readable model meshes), assigns the URP pipeline + forward renderer, rebuilds the post profile and saves the bootstrap scene.
+Then build (versionName `1.0.0`, versionCode `100`, package `com.innovatelabs.tabletennischoppers`):
+
+```bash
+# Signed release APK -> Builds/Android/TableTennisChoppers-1.0.0-release.apk
+Unity -batchmode -nographics -projectPath . -buildTarget Android \
+  -executeMethod TableTennisHigh.EditorTools.TTHBuilder.BuildAndroidRelease -quit
+
+# Signed release AAB (Play Console upload) -> Builds/Android/TableTennisChoppers-1.0.0-release.aab
+Unity -batchmode -nographics -projectPath . -buildTarget Android \
+  -executeMethod TableTennisHigh.EditorTools.TTHBuilder.BuildAndroidReleaseBundle -quit
+```
+
+`BuildAndroidRelease` / `BuildAndroidReleaseBundle` read `Keystore/creds.txt` at build time, so the passwords never enter `ProjectSettings.asset` or version control. The unsigned debug-sign path (`BuildAndroid`) still exists for local testing.
+
+`TTHBuilder` configures player settings (product name `Table Tennis Choppers`, bundle version `1.0.0`, Android version code `100`, package id `com.innovatelabs.tabletennischoppers`, landscape auto-rotation, Android min SDK 26 / ARMv7 + ARM64 / IL2CPP, app icon), re-imports every resource with the project's custom import rules (sprites + 9-slice borders, HDRI/normal/alpha handling for `leaf_`, `pine_`, `fx_`, `foam_`, `sun_` textures, repeat wrapping for `detail_`, `sail_`, `ground_`, `turf_`, `bark_`, `rock_`, `hedge_` and `canvas_` textures, audio, readable model meshes), assigns the URP pipeline + forward renderer, rebuilds the post profile and saves the bootstrap scene.
 
 ### Regenerate art (optional)
 
