@@ -31,6 +31,9 @@ sysinfo.txt
 crashlytics-build.properties
 .utmp/
 
+# Unity batch-build leftovers
+Assets/Resources/PerformanceTestRun*.json*
+
 # OS
 .DS_Store
 Thumbs.db

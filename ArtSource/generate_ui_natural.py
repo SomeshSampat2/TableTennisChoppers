@@ -312,57 +312,60 @@ def make_emblem():
 
 
 def make_app_icon():
-    """1024 app icon: brand emblem on a soft sunlit-turf bokeh background (plus 512 + 192 UI copies)."""
-    S = 1024
-    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
-    ty = yy / S
-    # forest-teal vertical gradient (lighter sunlit top, deep green base)
-    c_top = np.array(hx("#2E735F"), dtype=np.float32); c_mid = np.array(hx("#1C5645"), dtype=np.float32); c_bot = np.array(hx("#0F382C"), dtype=np.float32)
-    t1 = np.clip(ty / 0.55, 0, 1)[..., None]; t2 = np.clip((ty - 0.55) / 0.45, 0, 1)[..., None]
-    bg = np.where(ty[..., None] < 0.55, c_top * (1 - t1) + c_mid * t1, c_mid * (1 - t2) + c_bot * t2)
-    # warm sunlit bokeh glow top-left + cool bounce top-right
-    r1 = np.sqrt((xx - S * 0.18) ** 2 + (yy - S * 0.06) ** 2) / S
-    bg += np.clip(1 - r1 * 1.55, 0, 1)[..., None] * np.array(hx("#7FB89A"), dtype=np.float32) * 0.55
-    r2 = np.sqrt((xx - S * 0.94) ** 2 + (yy - S * 0.30) ** 2) / S
-    bg += np.clip(1 - r2 * 1.9, 0, 1)[..., None] * np.array(hx("#4F9A86"), dtype=np.float32) * 0.45
-    # large soft bokeh discs
-    bokeh = np.zeros((S, S), dtype=np.float32)
-    for (bx, by, br, ba) in [(160, 120, 210, 0.10), (850, 90, 240, 0.09), (640, 300, 150, 0.05), (250, 520, 180, 0.06), (930, 620, 200, 0.06)]:
-        rr = np.sqrt((xx - bx) ** 2 + (yy - by) ** 2) / br
-        bokeh += np.clip(1 - rr, 0, 1) ** 1.6 * ba
-    bg += bokeh[..., None] * np.array([190, 235, 215], dtype=np.float32)
-    # out-of-focus turf at the bottom (from the in-game court texture), matching the old icon's grass base
-    turf_path = os.path.join(ROOT, "Assets", "TableTennisHigh", "Resources", "Textures", "turf_court.png")
-    if os.path.exists(turf_path):
-        turf = Image.open(turf_path).convert("RGB").crop((0, 900, 2048, 1750)).resize((S, 400), Image.LANCZOS)
-        turf = turf.filter(ImageFilter.GaussianBlur(1.1))
-        tarr = np.asarray(turf, dtype=np.float32)
-        tarr = tarr * np.array([0.62, 0.86, 0.72], dtype=np.float32)
-        tarr = tarr * (0.72 + 0.22 * (np.linspace(0, 1, 400, dtype=np.float32)[:, None, None]))  # fade darker downward
-        gy0 = S - 400
-        gy = yy[gy0:, :]
-        mask = np.clip((gy - (gy0 + 6)) / 150.0, 0, 1)[..., None] ** 1.2
-        bg[gy0:, :, :] = bg[gy0:, :, :] * (1 - mask) + tarr * mask
-    # gentle vignette
-    vr = np.sqrt(((xx - S * 0.5) / (S * 0.62)) ** 2 + ((yy - S * 0.5) / (S * 0.62)) ** 2)
-    bg *= (1.0 - 0.30 * np.clip(vr - 0.55, 0, 1) ** 1.5)[..., None]
-    bg = np.clip(bg, 0, 255).astype(np.uint8)
-    icon = Image.fromarray(bg, "RGB").convert("RGBA")
-    emblem = Image.open(os.path.join(OUT, "brand_emblem.png")).convert("RGBA")
-    E = 812
-    emb = emblem.resize((E, E), Image.LANCZOS)
-    # soft contact shadow behind the badge
-    sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).ellipse([106, 114, 106 + E, 114 + E], fill=(3, 14, 10, 130))
-    sh = sh.filter(ImageFilter.GaussianBlur(16))
-    icon = Image.alpha_composite(icon, sh)
-    icon.alpha_composite(emb, ((S - E) // 2, (S - E) // 2 - 4))
-    out = icon.convert("RGB")
+    """Store app icon (v1.0.0 release): builds every launcher icon variant from the attached store art.
+
+    Source: ArtSource/store_art/app_icon_source.jpg (blue paddle/ball study). Produces:
+      - Resources/Textures/app_icon_1024.png / app_icon_512.png   (in-project masters)
+      - Resources/Sprites[/UI]/app_icon_512.png                   (legacy sprite copies)
+      - Icons/app_icon_{1024,512}.png                             (legacy launcher icons)
+      - Icons/app_icon_adaptive_bg_432.png / _fg_432.png          (Android adaptive layers: 0=bg, 1=fg)
+    """
+    src_path = os.path.join(ROOT, "ArtSource", "store_art", "app_icon_source.jpg")
+    im = Image.open(src_path).convert("RGB")
+    S = im.size[0]
+    ss = 4
+    mask = Image.new("L", (S * ss, S * ss), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([5 * ss, 5 * ss, (S - 5) * ss, (S - 5) * ss], radius=134 * ss, fill=255)
+    mask = mask.resize((S, S), Image.LANCZOS)
+    tile = im.convert("RGBA")
+    tile.putalpha(mask)
+
     tex_dir = os.path.join(ROOT, "Assets", "TableTennisHigh", "Resources", "Textures")
-    out.save(os.path.join(tex_dir, "app_icon_1024.png"), "PNG")
-    out.resize((512, 512), Image.LANCZOS).save(os.path.join(tex_dir, "app_icon_512.png"), "PNG")
-    out.resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "app_icon_512.png"), "PNG")
-    print("ICON app_icon_1024.png / app_icon_512.png")
+    ico_dir = os.path.join(ROOT, "Assets", "TableTennisHigh", "Icons")
+    spr_root = os.path.join(ROOT, "Assets", "TableTennisHigh", "Resources", "Sprites")
+    os.makedirs(ico_dir, exist_ok=True)
+    icon1024 = tile.resize((1024, 1024), Image.LANCZOS)
+    icon512 = tile.resize((512, 512), Image.LANCZOS)
+    icon1024.save(os.path.join(tex_dir, "app_icon_1024.png"), "PNG")
+    icon512.save(os.path.join(tex_dir, "app_icon_512.png"), "PNG")
+    icon1024.save(os.path.join(ico_dir, "app_icon_1024.png"), "PNG")
+    icon512.save(os.path.join(ico_dir, "app_icon_512.png"), "PNG")
+    icon512.save(os.path.join(spr_root, "app_icon_512.png"), "PNG")
+    icon512.save(os.path.join(OUT, "app_icon_512.png"), "PNG")
+
+    # Adaptive icon layers (108dp canvas, 432px = xxxhdpi). The visible mask is the central 72dp (288px);
+    # background = soft blurred continuation of the art, foreground = 268px art badge + soft shadow.
+    C = 432
+    zoom = tile.resize((int(C * 1.16), int(C * 1.16)), Image.LANCZOS).convert("RGB")
+    bg = Image.new("RGB", (C, C), (8, 40, 150))
+    bg.paste(zoom, ((C - zoom.width) // 2, (C - zoom.height) // 2))
+    fit = tile.resize((C, C), Image.LANCZOS)
+    bg.paste(fit.convert("RGB"), (0, 0), fit.split()[3])
+    bg = bg.filter(ImageFilter.GaussianBlur(18))
+    bg = Image.fromarray(np.clip(np.asarray(bg).astype(np.float32) * 0.88, 0, 255).astype(np.uint8), "RGB")
+    bg.save(os.path.join(ico_dir, "app_icon_adaptive_bg_432.png"), "PNG")
+
+    TS = 268
+    t = tile.resize((TS, TS), Image.LANCZOS)
+    shm = Image.new("L", (C, C), 0)
+    ImageDraw.Draw(shm).rounded_rectangle([(C - TS) // 2, (C - TS) // 2 + 6, (C + TS) // 2, (C + TS) // 2 + 6], radius=int(134 * TS / S), fill=150)
+    shm = shm.filter(ImageFilter.GaussianBlur(9))
+    fg = Image.new("RGBA", (C, C), (0, 0, 0, 0))
+    sh_rgb = Image.new("RGBA", (C, C), (2, 18, 70, 255)); sh_rgb.putalpha(shm)
+    fg = Image.alpha_composite(sh_rgb, fg)
+    fg.alpha_composite(t, ((C - TS) // 2, (C - TS) // 2))
+    fg.save(os.path.join(ico_dir, "app_icon_adaptive_fg_432.png"), "PNG")
+    print("ICON app_icon_1024.png / app_icon_512.png / adaptive layers")
 
 
 def main():

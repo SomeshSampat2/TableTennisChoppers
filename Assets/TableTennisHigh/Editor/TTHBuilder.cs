@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Android;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -22,6 +24,22 @@ namespace TableTennisHigh.EditorTools
         void OnPreprocessTexture()
         {
             string p = assetPath.Replace("\\", "/");
+            if (p.Contains("/TableTennisHigh/Icons/"))
+            {
+                // Launcher / adaptive icon source layers: lossless, clamped, no mipmaps, keep alpha.
+                var ii = (TextureImporter)assetImporter;
+                ii.textureType = TextureImporterType.Default;
+                ii.sRGBTexture = true;
+                ii.alphaIsTransparency = true;
+                ii.alphaSource = TextureImporterAlphaSource.FromInput;
+                ii.mipmapEnabled = false;
+                ii.wrapMode = TextureWrapMode.Clamp;
+                ii.filterMode = FilterMode.Bilinear;
+                ii.textureCompression = TextureImporterCompression.Uncompressed;
+                ii.maxTextureSize = 2048;
+                ii.npotScale = TextureImporterNPOTScale.None;
+                return;
+            }
             if (p.Contains("/Resources/Sprites/"))
             {
                 var ti = (TextureImporter)assetImporter;
@@ -185,14 +203,41 @@ namespace TableTennisHigh.EditorTools
                 PlayerSettings.Android.blitType = AndroidBlitType.Auto;
             }
             catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] android settings: " + e.Message); }
+            SetupAppIcons();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Applies the store icon (TableTennisHigh/Icons/) as the generic icon and as the Android
+        /// adaptive icon (blurred blue backdrop + rounded art badge) for every density slot, so launchers
+        /// never fall back to a Unity placeholder.</summary>
+        static void SetupAppIcons()
+        {
+            var legacy = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Icons/app_icon_512.png");
+            if (legacy == null) legacy = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/Textures/app_icon_512.png");
             try
             {
-                var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/Textures/app_icon_512.png");
-                if (icon != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { icon });
+                if (legacy != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { legacy });
                 else Debug.LogWarning("[TTHBuilder] app_icon_512 missing");
             }
-            catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] icon: " + e.Message); }
-            AssetDatabase.SaveAssets();
+            catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] icon (generic): " + e.Message); }
+
+            // Android 8.0+ (minSdk 26) always uses the adaptive icon; Legacy/Round slots are obsolete in Unity 6.
+            try
+            {
+                NamedBuildTarget android = NamedBuildTarget.Android;
+                var bg = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Icons/app_icon_adaptive_bg_432.png");
+                var fg = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Icons/app_icon_adaptive_fg_432.png");
+                if (bg != null && fg != null)
+                {
+                    var slots = PlayerSettings.GetPlatformIcons(android, AndroidPlatformIconKind.Adaptive);
+                    for (int i = 0; i < slots.Length; i++) { slots[i].SetTexture(bg, 0); slots[i].SetTexture(fg, 1); }
+                    PlayerSettings.SetPlatformIcons(android, AndroidPlatformIconKind.Adaptive, slots);
+                    Debug.Log("[TTHBuilder] Android adaptive icons set: slots=" + slots.Length + " layers=" + (slots.Length > 0 ? slots[0].maxLayerCount : 0));
+                }
+                else Debug.LogWarning("[TTHBuilder] adaptive icon layers missing");
+            }
+            catch (System.Exception e) { Debug.LogWarning("[TTHBuilder] icon (Android adaptive): " + e.Message); }
+            // Android 8.0+ (minSdk 26) always uses the adaptive icon; the legacy Round slot is obsolete in Unity 6.
         }
 
         /// <summary>Re-imports just the texture resources (fast asset-rule iteration without a full build).</summary>

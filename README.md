@@ -41,6 +41,15 @@ Landscape-only on mobile. On macOS, double-click the app or launch it from a ter
 
 ---
 
+## Store listing, privacy policy & release analysis
+
+- **Play Store assets — [`StoreListing/`](StoreListing/):** 512×512 Play icon, 1024×500 feature graphic (attached artwork adapted to spec, plus a titled variant), 8 curated 1920×1080 phone screenshots in upload order, 45+ extra screenshots (menus, serves, gameplay, contact sheets), store copy (`store_text/`), release notes, and a Play Console upload checklist in [`StoreListing/README.md`](StoreListing/README.md).
+- **Privacy policy (hosted outside this repo so the link keeps working when the game repo is private):** https://someshsampat2.github.io/table-tennis-choppers-privacy/ — public source at https://github.com/SomeshSampat2/table-tennis-choppers-privacy. The game is fully offline, collects no data, and has no ads, IAP or analytics.
+- **In-depth game analysis — [`docs/GAME_ANALYSIS.md`](docs/GAME_ANALYSIS.md):** game design, ball physics and solvers, AI, progression/economy, presentation pipeline, architecture, QA evidence, privacy/security audit and Play Store readiness findings.
+- **Release app icon:** the attached blue paddle/ball store icon (`ArtSource/store_art/app_icon_source.jpg`) replaces the old green emblem across the project: `Resources/Textures/app_icon_1024.png` / `app_icon_512.png`, sprite copies, and `Assets/TableTennisHigh/Icons/` (1024/512 masters, 432×432 adaptive background + foreground layers). `TTHBuilder.SetupAppIcons()` assigns it as the generic icon and as the Android adaptive icon for all 6 density slots (Unity 6 drops the obsolete Legacy/Round Android slots; min SDK 26 always uses adaptive icons). `ArtSource/generate_ui_natural.py::make_app_icon()` regenerates every icon file from the source art, and `ArtSource/store_art/make_feature_graphic.py` regenerates the Play Store feature graphics.
+
+---
+
 ## What's new in v2.2 — sunlit natural arenas & the Indian final boss
 
 ### Environment, lighting, textures, colours, objects & meshes
@@ -196,7 +205,8 @@ TableTennisHigh/
 │  ├─ Android/TableTennisChoppers.apk
 │  └─ Mac/TableTennisChoppers.app
 ├─ Captures/final/                       # automated 1080p capture set (menus, arenas, india/, serves/, contacts/, film/, logs)
-├─ docs/                                 # README images, hero montage, REFERENCE_NOTES.md (stroke/serve technique notes)
+├─ StoreListing/                         # Play Store package: icon/, feature_graphic/, screenshots/, store_text/, source/, README.md
+├─ docs/                                 # README images, hero montage, GAME_ANALYSIS.md, REFERENCE_NOTES.md (stroke/serve technique notes)
 └─ README.md
 ```
 

@@ -1,0 +1,8 @@
+Privacy policy (Play Console → App content → Privacy policy):
+https://someshsampat2.github.io/table-tennis-choppers-privacy/
+
+Public repository (outside the private game repo):
+https://github.com/SomeshSampat2/table-tennis-choppers-privacy
+
+Markdown version:
+https://github.com/SomeshSampat2/table-tennis-choppers-privacy/blob/main/PRIVACY_POLICY.md
