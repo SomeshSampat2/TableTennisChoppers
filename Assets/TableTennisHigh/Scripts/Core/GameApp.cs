@@ -517,7 +517,64 @@ namespace TableTennisHigh
             Directory.CreateDirectory(shotDir);
             yield return new WaitForSecondsRealtime(1.0f);
 
-            if (shotMode == "india")
+            if (shotMode == "selftest")
+            {
+                // Headless logic regression: gesture classifier, slower ball speeds, drop-shot physics and the slow serve solver.
+                int pass = 0, fail = 0;
+                System.Action<string, bool, string> check = (name, ok, detail) =>
+                {
+                    if (ok) pass++; else fail++;
+                    Debug.Log($"[SelfTest] {(ok ? "PASS" : "FAIL")} {name} {detail}");
+                };
+                void Gest(string name, float gx, float gy, bool expectHit, SwingKind expectKind, float dirLo, float dirHi, float powLo, float powHi)
+                {
+                    bool hit = MatchController.ClassifyGesture(new Vector2(gx, gy), out var k, out float d, out float p);
+                    bool ok = hit == expectHit && (!expectHit || (k == expectKind && d >= dirLo - 1e-3f && d <= dirHi + 1e-3f && p >= powLo - 1e-3f && p <= powHi + 1e-3f));
+                    check("gesture:" + name, ok, $"hit={hit} kind={k} dir={d:0.00} pow={p:0.00}");
+                }
+                Gest("up=topspin", 0f, 0.10f, true, SwingKind.Topspin, -0.01f, 0.01f, 0.05f, 0.12f);
+                Gest("down=chop", 0f, -0.12f, true, SwingKind.Backspin, -0.01f, 0.01f, 0.14f, 0.26f);
+                Gest("right=drive", 0.14f, 0f, true, SwingKind.Drive, 0.62f, 1f, 0.28f, 0.36f);
+                Gest("left=drive", -0.14f, 0f, true, SwingKind.Drive, -1f, -0.62f, 0.28f, 0.36f);
+                Gest("up-right steers right", 0.10f, 0.10f, true, SwingKind.Topspin, 0.99f, 1f, 0.28f, 0.36f);
+                Gest("up-left steers left", -0.07f, 0.12f, true, SwingKind.Topspin, -0.64f, -0.63f, 0.28f, 0.34f);
+                Gest("down-right chop steers", 0.08f, -0.12f, true, SwingKind.Backspin, 0.72f, 0.73f, 0.30f, 0.37f);
+                Gest("gentle up-right", 0.04f, 0.11f, true, SwingKind.Topspin, 0.39f, 0.40f, 0.10f, 0.20f);
+                Gest("too short = no shot", 0f, 0.06f, false, SwingKind.Drive, 0, 0, 0, 0);
+                Gest("long up = full power", 0f, 0.30f, true, SwingKind.Topspin, -0.01f, 0.01f, 0.99f, 1f);
+                Gest("shallow diagonal = drive", 0.16f, 0.09f, true, SwingKind.Drive, 0.94f, 0.96f, 0.50f, 0.62f);
+                Gest("shallow diagonal left", -0.16f, -0.09f, true, SwingKind.Drive, -0.96f, -0.94f, 0.50f, 0.62f);
+
+                // Slower ball speeds: launch speeds at the new base flight times (old game: drive 6.5, topspin 6.2, smash 9.0 m/s)
+                var pStart = new Vector3(0f, 1.12f, -1.56f);
+                float driveSp = BallPhysics.SolveShot(pStart, new Vector3(0f, BallPhysics.TableTop, 0.95f), 0.56f, 0.32f, 0f, 0.045f, out float driveT, out bool driveOk).magnitude;
+                float topSp = BallPhysics.SolveShot(pStart, new Vector3(0f, BallPhysics.TableTop, 1.04f), 0.66f, 1.10f, 0f, 0.055f, out float topT, out bool topOk).magnitude;
+                float chopSp = BallPhysics.SolveShot(pStart, new Vector3(0f, BallPhysics.TableTop, 0.70f), 0.74f, -1.05f, 0f, 0.050f, out float chopT, out bool chopOk).magnitude;
+                float smashSp = BallPhysics.SolveShot(pStart, new Vector3(0.45f, BallPhysics.TableTop, 1.09f), 0.46f, 0.18f, 0f, 0.038f, out float smashT, out bool smashOk).magnitude;
+                Vector3 dropV = BallPhysics.SolveShot(pStart, new Vector3(0.10f, BallPhysics.TableTop, 0.40f), 0.66f, -0.95f, 0f, 0.050f, out float dropT, out bool dropOk);
+                check("pace:drive", driveOk && driveSp < 5.8f && driveSp > 4.0f, $"v0={driveSp:0.00} m/s T={driveT:0.00}s");
+                check("pace:topspin", topOk && topSp < 5.9f && topSp > 4.0f, $"v0={topSp:0.00} m/s T={topT:0.00}s");
+                check("pace:chop", chopOk && chopSp < 4.9f && chopSp > 3.5f, $"v0={chopSp:0.00} m/s T={chopT:0.00}s");
+                check("pace:smash", smashOk && smashSp < 7.2f && smashSp > 5.0f, $"v0={smashSp:0.00} m/s T={smashT:0.00}s");
+                check("pace:drop", dropOk && dropV.magnitude < 4.6f, $"v0={dropV.magnitude:0.00} m/s T={dropT:0.00}s");
+                var dropPred = BallPhysics.PredictIntercept(pStart, dropV, -0.95f, 0f, +1, 1.56f, 3.2f);
+                check("predict:drop reachable", dropPred.valid && dropPred.interceptPos.y > 0.80f && dropPred.interceptPos.y < 1.55f && Mathf.Abs(dropPred.interceptPos.x - 0.10f) < 0.12f,
+                    $"valid={dropPred.valid} short={dropPred.shortBall} pos=({dropPred.interceptPos.x:0.00},{dropPred.interceptPos.y:0.00},{dropPred.interceptPos.z:0.00}) t={dropPred.interceptTime:0.00}");
+                var drivePred = BallPhysics.PredictIntercept(pStart, BallPhysics.SolveShot(pStart, new Vector3(0.4f, BallPhysics.TableTop, 0.95f), 0.56f, 0.32f, 0.2f, 0.045f, out _, out _), 0.32f, 0.2f, +1, 1.56f, 3.2f);
+                check("predict:drive", drivePred.valid && !drivePred.shortBall && Mathf.Abs(drivePred.interceptPos.x - 0.45f) < 0.15f, $"pos=({drivePred.interceptPos.x:0.00},{drivePred.interceptPos.y:0.00},{drivePred.interceptPos.z:0.00})");
+
+                // Slow serve solver across all six serves for both servers
+                for (int i = 0; i < ServeCatalog.Count; i++)
+                {
+                    var def = ServeCatalog.Get(i);
+                    Vector3 sp = BallPhysics.SolveServe(new Vector3(0f, 1.32f, -1.56f), new Vector3(0.20f, BallPhysics.TableTop, 0.90f), def.top, def.side, def.timeScale, out float spT, out bool spOk, out float spClr);
+                    check("serve:P:" + def.id, spOk && spClr >= 0.04f && spT > 0.88f && spT < 2.2f && sp.magnitude < 4.6f, $"ok={spOk} t={spT:0.00}s clr={spClr:0.000} v0={sp.magnitude:0.00}");
+                    Vector3 sv = BallPhysics.SolveServe(new Vector3(0f, 1.32f, 1.58f), new Vector3(-0.25f, BallPhysics.TableTop, -0.90f), def.top, def.side, def.timeScale, out float svT, out bool svOk, out float svClr);
+                    check("serve:R:" + def.id, svOk && svClr >= 0.04f && svT > 0.88f && svT < 2.2f && sv.magnitude < 4.6f, $"ok={svOk} t={svT:0.00}s clr={svClr:0.000} v0={sv.magnitude:0.00}");
+                }
+                Debug.Log($"[SelfTest] DONE pass={pass} fail={fail}");
+            }
+            else if (shotMode == "india")
             {
                 // Verifies the Indian rival (Arjun Mehta) in Quick Match, Career final and a live match.
                 autoPlayMode = false; debugSpeed = 1f;
@@ -752,11 +809,11 @@ namespace TableTennisHigh
                 StartMatch(GameData.GetOpponent("riku"), false);
                 yield return new WaitForSecondsRealtime(0.25f);
                 match.galleryMode = false;
-                int[] planP = { 1, 2, 0, 3 }; string[] nameP = { "player_Topspin", "player_Backspin", "player_Drive", "player_Smash" };
-                int[] planR = { 1, 2, 0, 3 }; string[] nameR = { "rival_Topspin", "rival_Backspin", "rival_Drive", "rival_Smash" };
+                int[] planP = { 1, 2, 0, 3, 4 }; string[] nameP = { "player_Topspin", "player_Backspin", "player_Drive", "player_Smash", "player_Drop" };
+                int[] planR = { 1, 2, 0, 3, 4 }; string[] nameR = { "rival_Topspin", "rival_Backspin", "rival_Drive", "rival_Smash", "rival_Drop" };
                 for (int phase = 0; phase < 2; phase++)
                 {
-                    for (int k = 0; k < 4; k++)
+                    for (int k = 0; k < 5; k++)
                     {
                         string expected = phase == 0 ? nameP[k] : nameR[k];
                         match.debugForcePlayerShot = phase == 0 ? planP[k] : 0;

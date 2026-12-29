@@ -513,14 +513,25 @@ namespace TableTennisHigh
             return Vector2.Distance(new Vector2(target.x, target.z), new Vector2(r.p2.x, r.p2.z)) + Mathf.Max(0f, minClr - r.clr) * 3f;
         }
 
+        /// <summary>Global serve pace multiplier. Higher = slower, floatier serves (added with the touch-mechanics pass so
+        /// serves arrive at a comfortable, readable speed).</summary>
+        public const float ServePace = 1.24f;
+
         /// <summary>Robust numeric two-bounce serve solver. Uses the exact live physics, finite-difference corrections
         /// and a mandatory net-clearance margin so served balls never clip the net.</summary>
         public static Vector3 SolveServe(Vector3 start, Vector3 target, float top, float side, out float flightTime, out bool ok)
         {
-            return SolveServe(start, target, top, side, out flightTime, out ok, out _);
+            return SolveServe(start, target, top, side, 1f, out flightTime, out ok, out _);
         }
 
         public static Vector3 SolveServe(Vector3 start, Vector3 target, float top, float side, out float flightTime, out bool ok, out float clearance)
+        {
+            return SolveServe(start, target, top, side, 1f, out flightTime, out ok, out clearance);
+        }
+
+        /// <summary>timeScale lets each serve type stretch or compress its flight time around the shared ServePace
+        /// (ServeDef.timeScale: 0.86 = fast flick, 1.14 = slow ghost chop).</summary>
+        public static Vector3 SolveServe(Vector3 start, Vector3 target, float top, float side, float timeScale, out float flightTime, out bool ok, out float clearance)
         {
             const float minClr = 0.070f;
             int sgn = start.z < 0f ? -1 : 1;
@@ -528,6 +539,7 @@ namespace TableTennisHigh
             target.x = Mathf.Clamp(target.x, -0.62f, 0.62f);
             target.y = TableTop;
             target.z = -sgn * Mathf.Clamp(Mathf.Abs(target.z), 0.42f, 1.27f);
+            float pace = Mathf.Clamp(timeScale, 0.70f, 1.45f) * ServePace;
 
             float tx = target.x, tz = target.z;
             Vector3 bestVel = Vector3.zero; float bestT = 0.9f, bestClr = 0f, bestErr = 9f;
@@ -539,7 +551,7 @@ namespace TableTennisHigh
 
             for (int s = 0; s < t1s.Length; s++)
             {
-                float t1 = t1s[s], t2 = t2s[s];
+                float t1 = t1s[s] * pace, t2 = t2s[s] * pace;
                 Vector3 v0 = ServeSeed(start, target, top, t1, t2);
                 starts.Clear();
                 for (int i = -8; i <= 26; i += 2)
@@ -664,7 +676,7 @@ namespace TableTennisHigh
             Vector3 safeTarget = new Vector3(Mathf.Clamp(tx, -0.25f, 0.25f), TableTop, -sgn * 0.90f);
             for (int pass = 0; pass < 3; pass++)
             {
-                float t1 = 0.36f + pass * 0.04f, t2 = 0.80f + pass * 0.10f;
+                float t1 = (0.36f + pass * 0.04f) * pace, t2 = (0.80f + pass * 0.10f) * pace;
                 Vector3 v = ServeSeed(start, safeTarget, 0f, t1, t2);
                 v = MakeValidServe(start, safeTarget, 0f, 0f, v, t1, t2, ev);
                 ServeSim rr = SimServe(start, v, 0f, 0f, ev);
@@ -771,6 +783,7 @@ namespace TableTennisHigh
         public struct Prediction
         {
             public bool valid;
+            public bool shortBall;     // true when the ball dies short of the normal strike plane: interceptPos is then the post-bounce apex
             public Vector3 interceptPos;
             public float interceptTime;
             public Vector3 landingPos;
@@ -778,9 +791,20 @@ namespace TableTennisHigh
             public float bounceHeight;
         }
 
+        static Prediction ShortPrediction(Prediction res, Vector3 apexPos, float apexTime)
+        {
+            // Only usable when the apex is on the receiver's side and not right on top of the net.
+            if (Mathf.Abs(apexPos.z) < 0.30f) return res;
+            res.valid = true; res.shortBall = true;
+            res.interceptPos = apexPos; res.interceptTime = apexTime;
+            return res;
+        }
+
         /// <summary>
         /// Predicts where the ball crosses a vertical plane on the given side (-1 player, +1 AI) after bouncing
         /// on that side, assuming the ball is travelling toward that side.
+        /// Short balls (drop shots, dinks) that die before reaching that plane return their post-bounce apex
+        /// instead, flagged with shortBall = true, so both the AI and the player's Hit Assist can still play them.
         /// </summary>
         public static Prediction PredictIntercept(Vector3 pos, Vector3 vel, float top, float side, int mySide, float interceptZWorld, float maxTime = 3.2f)
         {
@@ -789,6 +813,8 @@ namespace TableTennisHigh
             Vector3 p = pos, v = vel; float tp = top, sp = side;
             float t = 0f;
             bool bouncedMySide = false;
+            bool hasApex = false;
+            Vector3 apexPos = Vector3.zero; float apexTime = 0f;
             float dt = 1f / 120f;
             for (int i = 0; i < (int)(maxTime / dt); i++)
             {
@@ -798,7 +824,11 @@ namespace TableTennisHigh
                 t += dt;
                 foreach (var e in ev)
                 {
-                    if (e.type == BallEventType.Floor) { if (!bouncedMySide) return res; }
+                    if (e.type == BallEventType.Floor)
+                    {
+                        if (!bouncedMySide) return res;
+                        return hasApex ? ShortPrediction(res, apexPos, apexTime) : res;
+                    }
                     if (e.type == BallEventType.Table)
                     {
                         if (e.side == mySide)
@@ -808,16 +838,20 @@ namespace TableTennisHigh
                                 bouncedMySide = true;
                                 res.landingPos = e.pos; res.landingTime = t; res.bounceHeight = 0f;
                             }
-                            else return res;
+                            else return hasApex ? ShortPrediction(res, apexPos, apexTime) : res;
                         }
                         else
                         {
-                            if (bouncedMySide) return res;
+                            if (bouncedMySide) return hasApex ? ShortPrediction(res, apexPos, apexTime) : res;
                         }
                     }
                 }
                 if (bouncedMySide)
                 {
+                    if (!hasApex && v.y <= 0f && p.y > 0.20f)
+                    {
+                        apexPos = p; apexTime = t; hasApex = true;
+                    }
                     float dz = p.z - prev.z;
                     bool crossed = mySide > 0 ? (prev.z < interceptZWorld && p.z >= interceptZWorld) : (prev.z > interceptZWorld && p.z <= interceptZWorld);
                     if (crossed)
@@ -831,12 +865,35 @@ namespace TableTennisHigh
                             res.interceptTime = t - dt * (1f - f);
                             return res;
                         }
-                        else return res;
+                        // Crossed the plane too low to hit: a dying short ball can still be taken at its apex.
+                        return hasApex ? ShortPrediction(res, apexPos, apexTime) : res;
                     }
                 }
-                if ((mySide > 0 && v.z < -0.5f) || (mySide < 0 && v.z > 0.5f)) return res;
+                if ((mySide > 0 && v.z < -0.5f) || (mySide < 0 && v.z > 0.5f))
+                    return hasApex ? ShortPrediction(res, apexPos, apexTime) : res;
             }
-            return res;
+            return hasApex ? ShortPrediction(res, apexPos, apexTime) : res;
+        }
+
+        /// <summary>True when the ball will bounce/land and die before it can ever reach zoneZ inside the playable
+        /// height band — i.e. a drop shot that must be taken early, in front of the normal contact window.</summary>
+        public static bool WillDieShort(Vector3 pos, Vector3 vel, float top, float side, float zoneZ, float maxTime = 1.3f)
+        {
+            Vector3 p = pos, v = vel; float tp = top, sp = side;
+            float dt = 1f / 120f;
+            var ev = new List<BallEvent>(4);
+            for (int i = 0; i < (int)(maxTime / dt); i++)
+            {
+                ev.Clear();
+                Step(ref p, ref v, ref tp, ref sp, dt, ev);
+                for (int e = 0; e < ev.Count; e++)
+                {
+                    if (ev[e].type == BallEventType.Table || ev[e].type == BallEventType.Floor) return true;
+                }
+                if (p.z <= zoneZ && p.y >= 0.40f && p.y <= 1.85f) return false;
+                if (p.z <= zoneZ && p.y < 0.40f) return true;
+            }
+            return false;
         }
     }
 }
