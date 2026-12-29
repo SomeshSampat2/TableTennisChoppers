@@ -186,3 +186,18 @@ Results from this branch (final run):
     rival drops answered with soft digs (`Rival Drive top=0.50 T=0.72–0.73 target z≈−0.8`), all four rival serve
     types seen solved. Earlier pre-fix runs had 0–3 with 12 "ball flew past you" points from the reach-window bug.
   * No exceptions, no `[SolveServe] FAILED` / safe-fallback warnings in any final log.
+
+### Android test build
+
+`TableTennisHigh.EditorTools.TTHBuilder.BuildAndroidTestApk` builds `Builds/Android/TableTennisChoppers-v3-test-unsigned.apk`
+with `buildAppBundle = false` and the version temporarily lifted to `3.0.0-mechanics-test` / versionCode `101` (restored
+afterwards, so `ProjectSettings.asset` is unchanged). The checked build was zipaligned and signed with the upload key
+(`CN=Innovate Labs, OU=Games, O=Innovate Labs, C=IN`, SHA-256 `e35028c4…73c82f`) using `apksigner`:
+
+* `Builds/Android/TableTennisChoppers-v3-touch-mechanics.apk` — 103 MB, package `com.highlinestudios.tabletennischoppers`,
+  versionCode 101 / versionName 3.0.0-mechanics-test, minSdk 26, targetSdk 37, arm64-v8a + armeabi-v7a.
+* Because it uses the same upload key and a higher version code than the 1.0.0 Play release (code 100), it installs
+  straight over it and keeps existing save data. No Android device or emulator was attached to this machine, so the
+  APK itself has not been launched on-device yet.
+* An AAB of the same code is at `Builds/Android/TableTennisChoppers-v3-touch-mechanics.aab`; the previous local
+  `TableTennisChoppers.apk` was backed up as `Builds/Android/TableTennisChoppers-1.0.0-backup.apk`.
