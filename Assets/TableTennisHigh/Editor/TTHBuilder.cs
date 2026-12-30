@@ -387,6 +387,33 @@ namespace TableTennisHigh.EditorTools
             Debug.Log("[TTHBuilder] Android build result=" + report.summary.result + " size=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
         }
 
+        /// <summary>Installable APK for device testing (the project's Android output setting is otherwise an AAB).
+        /// Output: Builds/Android/TableTennisChoppers-v3-test-unsigned.apk</summary>
+        public static void BuildAndroidTestApk()
+        {
+            Directory.CreateDirectory("Builds/Android");
+            EditorUserBuildSettings.buildAppBundle = false;
+            // Temporarily lift the version above the Play release (1.0.0 / code 100) so the test APK installs as an update.
+            string oldVer = PlayerSettings.bundleVersion;
+            int oldCode = PlayerSettings.Android.bundleVersionCode;
+            PlayerSettings.bundleVersion = "3.0.0-mechanics-test";
+            PlayerSettings.Android.bundleVersionCode = 101;
+            var opts = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = "Builds/Android/TableTennisChoppers-v3-test-unsigned.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            };
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+                EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+            var report = BuildPipeline.BuildPlayer(opts);
+            PlayerSettings.bundleVersion = oldVer;
+            PlayerSettings.Android.bundleVersionCode = oldCode;
+            AssetDatabase.SaveAssets();
+            Debug.Log("[TTHBuilder] Android test APK result=" + report.summary.result + " size=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
+        }
+
         public static void DumpInfo()
         {
             foreach (var path in new[] { "Assets/TableTennisHigh/Resources/Models/table.fbx", "Assets/TableTennisHigh/Resources/Models/paddle.fbx", "Assets/TableTennisHigh/Resources/Models/tree_oak.fbx", "Assets/TableTennisHigh/Resources/Models/bench.fbx" })

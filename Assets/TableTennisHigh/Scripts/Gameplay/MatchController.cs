@@ -20,8 +20,10 @@ namespace TableTennisHigh
     }
 
     /// <summary>
-    /// First-person table tennis simulation. Human play is fully manual: every rally shot needs a tap/click
-    /// (drive), upward swipe (topspin loop), downward swipe (chop) or SMASH press, and serves need TOSS then SERVE.
+    /// First-person table tennis simulation with fully manual gesture play:
+    ///   TAP = drop shot (tap left/right of the screen to place it) · SWIPE UP = topspin loop · SWIPE DOWN = chop
+    ///   SWIPE LEFT / RIGHT = flat drive to that side · diagonal swipes steer the ball, longer flicks go deeper
+    ///   SMASH button when it glows · drag left/right to slide the paddle · serve with TOSS then SERVE.
     /// The paddle is animated in world space to meet the ball exactly, and every shot carries readable spin cues.
     /// </summary>
     public class MatchController : MonoBehaviour
@@ -62,6 +64,11 @@ namespace TableTennisHigh
         public int spinCalloutKind; // 0 drive, 1 topspin, 2 backspin, 3 smash, 4 serve/side
         public Color spinCalloutColor = Color.white;
         public float spinCalloutAt = -99f;
+        // Gesture intent read by MatchHUD: instant "what your flick registered" chip while the shot waits for the ball
+        public int shotIntentSeq;
+        public int shotIntentKindInt;
+        public float shotIntentDir, shotIntentPower;
+        public float shotIntentAt = -99f;
 
         // Audit counters used by automated input tests
         public int playerSwings, aiSwings, serveNetHits, letCount, playerServeDrops;
@@ -97,6 +104,21 @@ namespace TableTennisHigh
         const float ServeStrikeLead = 0.125f;
         const float ServeTossY = 0.985f;
         const float NormalGameSpeed = 0.86f; // slightly slowed presentation so strokes and spin read clearly
+
+        // ------------------------------------------------------------------
+        // Touch-mechanics tuning (v3): readable, slower ball speeds + gesture-driven shots.
+        // These are base flight times for the rally solver — larger = slower ball.
+        // ------------------------------------------------------------------
+        const float PlayerDriveT = 0.56f, PlayerTopspinT = 0.66f, PlayerChopT = 0.74f, PlayerDropT = 0.66f, PlayerSmashT = 0.46f;
+        const float AiDriveT = 0.60f, AiTopspinT = 0.68f, AiChopT = 0.78f, AiDropT = 0.68f, AiSmashT = 0.48f;
+        const float HeatPaceGain = 0.006f;     // pace gained per rally hit above 2 (capped at 6 hits)
+        const float AiRallyTempoGain = 0.008f; // AI pace gained per rally hit above 2 (capped at 6 hits)
+
+        // Gesture thresholds (screen-height-normalised flick vector)
+        const float SwipeMinLen = 0.085f;   // ~9 % of the short screen side: smallest flick that counts as a shot
+        const float SwipeMaxLen = 0.26f;    // flick length that counts as full power / depth
+        const float ShotBufferLife = 1.05f; // a fresh gesture waits this long for the ball to arrive
+        const int PtrNone = -2, PtrMouse = -1;
         float ActiveTimeScale()
         {
             float s = debugSpeed > 0f ? debugSpeed : 1f;
@@ -136,25 +158,23 @@ namespace TableTennisHigh
         Vector3 serveContactBall;
         float autoServeTimer;
 
-        // human input state
-        Vector2 lastPointer, pressStartPos;
+        // human input state (one tracked pointer: a touch finger or the mouse)
+        int ptrId = PtrNone;
+        Vector2 pressStartPos, lastPointerPos, swipeAnchor;
         float pressStartTime;
         bool pressMoved;
-        bool dragging, gestureBlocked;
-        float swipeAccum;
-        int gestureSwipeDir;
-        float lastGestureSwipeTime = -9f;
         float lastDragTime = -99f;
-        float paddleX = 0f, paddleZ = PlayerReadyZ;
-        float aimBias = 0f;
+        float paddleX = 0f; // the paddle only slides left/right; contact depth is fixed at PlayerReadyZ
 
         // manual shot input buffer + active player swing
         bool hasBufferedShot;
         SwingKind bufferedKind;
+        float bufferedDirX = 0f, bufferedPower = 0.55f;
         float bufferedAt;
         bool playerSwingActive;
         SwingKind playerSwingKind;
         int playerSwingVariant;
+        float playerSwingDirX = 0f, playerSwingPower = 0.55f;
         float playerSwingLead, playerSwingT;
         Vector3 playerSwingContactPos, playerSwingContactVel;
 
@@ -196,7 +216,8 @@ namespace TableTennisHigh
             Time.timeScale = 1f;
             slowmoT = 0f; lastHitter = -1; isServe = false; validBounce = false; serveOwnBounced = false; serveNetTouched = false;
             ballInPlay = false; ballVel = Vector3.zero; ballPos = new Vector3(0f, 1.1f, -1.6f); ballTop = ballSide = 0f;
-            paddleX = 0f; paddleZ = PlayerReadyZ; aimBias = 0f; dragging = false; gestureBlocked = false; pressMoved = false; gestureSwipeDir = 0;
+            paddleX = 0f; ptrId = PtrNone; pressMoved = false;
+            bufferedDirX = 0f; bufferedPower = 0.55f; playerSwingDirX = 0f; playerSwingPower = 0.55f;
             hasBufferedShot = false; playerSwingActive = false; aiSwingActive = false; serveStrikeScheduled = false;
             smashAvailable = false; smashReadyTime = 0f; GamePointText = "";
             spinCalloutSeq = 0; spinCalloutAt = -99f;
@@ -252,7 +273,8 @@ namespace TableTennisHigh
             else if (phase == Phase.Rally)
             {
                 if (autoPlay) return;
-                QueuePlayerShot(smashAvailable ? SwingKind.Smash : SwingKind.Drive);
+                // SMASH button: smashes when it glows gold, otherwise plays a steady drive down the middle
+                QueuePlayerShot(smashAvailable ? SwingKind.Smash : SwingKind.Drive, 0f, 0.62f);
             }
         }
 
@@ -277,25 +299,63 @@ namespace TableTennisHigh
         // ==================================================================
         // input
         // ==================================================================
-        bool PointerOverUI()
+        bool PointerOverUI(int fingerId)
         {
             if (EventSystem.current == null) return false;
-            if (Input.touchCount > 0)
-            {
-                for (int i = 0; i < Input.touchCount; i++)
-                    if (EventSystem.current.IsPointerOverGameObject(Input.GetTouch(i).fingerId)) return true;
-                return false;
-            }
+            if (fingerId >= 0) return EventSystem.current.IsPointerOverGameObject(fingerId);
             return EventSystem.current.IsPointerOverGameObject();
         }
 
-        void QueuePlayerShot(SwingKind kind)
+        bool ActivePointerOverUI()
+        {
+            if (EventSystem.current == null || ptrId == PtrNone) return false;
+            return ptrId >= 0 ? EventSystem.current.IsPointerOverGameObject(ptrId) : EventSystem.current.IsPointerOverGameObject();
+        }
+
+        bool IsBallIncoming => phase == Phase.Rally && lastHitter == 1 && (validBounce || ballVel.z < -0.2f);
+
+        /// <summary>Queues a rally shot. dirX (-1..1) steers the placement left/right, power01 (0..1) sets depth.</summary>
+        void QueuePlayerShot(SwingKind kind, float dirX = 0f, float power01 = 0.55f)
         {
             if (phase != Phase.Rally || paused || autoPlay) return;
-            if (playerSwingActive) return;
+            if (playerSwingActive || lastHitter != 1) return; // only buffer while a ball is actually coming at you
             hasBufferedShot = true;
             bufferedKind = kind;
+            bufferedDirX = Mathf.Clamp(dirX, -1f, 1f);
+            bufferedPower = Mathf.Clamp01(power01);
             bufferedAt = Time.time;
+            shotIntentSeq++;
+            shotIntentKindInt = (int)kind;
+            shotIntentDir = bufferedDirX;
+            shotIntentPower = bufferedPower;
+            shotIntentAt = Time.unscaledTime;
+        }
+
+        /// <summary>Classifies a flick vector (normalised by screen height, +x right, +y up) into a shot + placement.
+        /// Up = topspin, down = chop, sideways = flat drive; diagonals steer the ball left/right and longer flicks go deeper.</summary>
+        public static bool ClassifyGesture(Vector2 g, out SwingKind kind, out float dirX, out float power)
+        {
+            float len = g.magnitude;
+            kind = SwingKind.Drive; dirX = 0f; power = 0f;
+            if (len < SwipeMinLen) return false;
+            float nx = g.x / len, ny = g.y / len;
+            power = Mathf.Clamp01((len - SwipeMinLen) / (SwipeMaxLen - SwipeMinLen));
+            if (ny >= 0.58f)
+            {
+                kind = SwingKind.Topspin;
+                dirX = Mathf.Clamp(g.x / (Mathf.Abs(g.y) * 0.92f), -1f, 1f);
+            }
+            else if (ny <= -0.58f)
+            {
+                kind = SwingKind.Backspin;
+                dirX = Mathf.Clamp(g.x / (Mathf.Abs(g.y) * 0.92f), -1f, 1f);
+            }
+            else
+            {
+                kind = SwingKind.Drive;
+                dirX = Mathf.Sign(g.x) * Mathf.Lerp(0.62f, 1f, Mathf.Abs(nx));
+            }
+            return true;
         }
 
         void UpdateInput(float dt, float udt)
@@ -312,100 +372,156 @@ namespace TableTennisHigh
                 if (Input.GetKeyDown(KeyCode.X)) SelectServe((selectedServe + 1) % ServeCatalog.Count);
             }
 
-            float kx = 0f, kz = 0f;
+            // keyboard movement: A/D or left/right arrows slide the paddle
+            float kx = 0f;
             if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) kx -= 1f;
             if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) kx += 1f;
-            if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) kz += 1f;
-            if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) kz -= 1f;
-            if (kx != 0f || kz != 0f)
+            if (kx != 0f)
             {
-                paddleX = Mathf.Clamp(paddleX + kx * 1.35f * dt, -0.82f, 0.82f);
-                paddleZ = Mathf.Clamp(paddleZ + kz * 0.52f * dt, -1.82f, -1.24f);
-                if (phase == Phase.Rally) aimBias = Mathf.Clamp(aimBias + kx * 1.0f * dt, -0.34f, 0.34f);
+                paddleX = Mathf.Clamp(paddleX + kx * 1.55f * dt, -0.82f, 0.82f);
                 lastDragTime = now;
             }
             if (phase == Phase.Rally)
             {
-                if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.LeftShift)) QueuePlayerShot(SwingKind.Topspin);
-                if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.LeftControl)) QueuePlayerShot(SwingKind.Backspin);
-                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) OnActionButton();
+                // keyboard gesture equivalents (hold A / D while pressing a shot key to steer it that way):
+                // W / UP / Q = topspin · S / DOWN / E = chop · F = drive · C = drop shot · SPACE / ENTER = smash (or drive)
+                float kaim = kx * 0.85f;
+                if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.LeftShift)) QueuePlayerShot(SwingKind.Topspin, kaim, 0.6f);
+                else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.LeftControl)) QueuePlayerShot(SwingKind.Backspin, kaim, 0.6f);
+                else if (Input.GetKeyDown(KeyCode.F)) QueuePlayerShot(SwingKind.Drive, kaim, 0.6f);
+                else if (Input.GetKeyDown(KeyCode.C)) QueuePlayerShot(SwingKind.Drop, kaim, 0.45f);
+                else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)) OnActionButton();
             }
             else if ((phase == Phase.ServeSetup || phase == Phase.ServeToss) && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)))
             {
                 OnActionButton();
             }
 
-            bool touch = Input.touchCount > 0;
-            Vector2 pos = touch ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
-            bool down = touch ? Input.GetTouch(0).phase == TouchPhase.Began : Input.GetMouseButtonDown(0);
-            bool held = touch ? Input.GetTouch(0).phase != TouchPhase.Ended && Input.GetTouch(0).phase != TouchPhase.Canceled : Input.GetMouseButton(0);
-            bool up = touch ? Input.GetTouch(0).phase == TouchPhase.Ended || Input.GetTouch(0).phase == TouchPhase.Canceled : Input.GetMouseButtonUp(0);
-
-            if (down)
-            {
-                if (PointerOverUI()) { gestureBlocked = true; dragging = false; pressMoved = false; }
-                else
-                {
-                    gestureBlocked = false; dragging = true; lastPointer = pos; pressStartPos = pos; pressStartTime = now; pressMoved = false;
-                    swipeAccum = 0f; gestureSwipeDir = 0; lastDragTime = now;
-                    if ((phase == Phase.ServeSetup || phase == Phase.ServeToss) && server == 0)
-                    {
-                        OnActionButton();
-                        pressMoved = true; // court tap on serve should not trigger a rally stroke on release
-                    }
-                }
-            }
-            if (dragging && held && !gestureBlocked)
-            {
-                Vector2 d = pos - lastPointer;
-                lastPointer = pos;
-                if (d.sqrMagnitude > 0.01f)
-                {
-                    float tapSlop = Mathf.Max(14f, Screen.height * 0.018f);
-                    if ((pos - pressStartPos).sqrMagnitude > tapSlop * tapSlop) pressMoved = true;
-                    float dxW = d.x / (Screen.width * 0.5f) * 0.86f;
-                    float dyW = d.y / (Screen.height * 0.5f) * 0.46f;
-                    paddleX = Mathf.Clamp(paddleX + dxW, -0.82f, 0.82f);
-                    paddleZ = Mathf.Clamp(paddleZ + dyW * 0.85f, -1.82f, -1.24f);
-                    if (phase == Phase.Rally) aimBias = Mathf.Clamp(aimBias + dxW * 0.85f, -0.34f, 0.34f);
-                    lastDragTime = now;
-                    if (phase == Phase.Rally)
-                    {
-                        swipeAccum = swipeAccum * Mathf.Exp(-udt * 6.0f) + d.y;
-                        float thr = Screen.height * 0.032f;
-                        if (swipeAccum > thr && now - lastGestureSwipeTime > 0.16f)
-                        {
-                            QueuePlayerShot(SwingKind.Topspin);
-                            lastGestureSwipeTime = now; gestureSwipeDir = 1; swipeAccum = 0f;
-                        }
-                        else if (swipeAccum < -thr && now - lastGestureSwipeTime > 0.16f)
-                        {
-                            QueuePlayerShot(SwingKind.Backspin);
-                            lastGestureSwipeTime = now; gestureSwipeDir = -1; swipeAccum = 0f;
-                        }
-                    }
-                }
-            }
-            if (up)
-            {
-                if (dragging && !gestureBlocked && phase == Phase.Rally)
-                {
-                    float dur = now - pressStartTime;
-                    if (!pressMoved && gestureSwipeDir == 0 && dur < 0.40f) QueuePlayerShot(SwingKind.Drive);
-                }
-                dragging = false; gestureBlocked = false;
-            }
+            // pointer (touch or mouse): drag to slide the paddle, flick to choose the shot
+            UpdatePointer(now);
 
             if (phase == Phase.Rally || phase == Phase.ServeSetup || phase == Phase.ServeToss)
             {
                 playerRig.SetTargetX(paddleX);
-                playerRig.SetTargetZ(paddleZ);
+                playerRig.SetTargetZ(PlayerReadyZ);
+            }
+        }
+
+        // Tracks exactly one pointer (the first finger that lands on the court, or the mouse) so extra fingers
+        // resting on the HUD can never jam or hijack a gesture.
+        void UpdatePointer(float now)
+        {
+            int touchCount = Input.touchCount;
+            if (ptrId == PtrNone)
+            {
+                if (touchCount > 0)
+                {
+                    for (int i = 0; i < touchCount; i++)
+                    {
+                        var t = Input.GetTouch(i);
+                        if (t.phase != TouchPhase.Began) continue;
+                        if (PointerOverUI(t.fingerId)) continue; // HUD fingers never leak into court gestures
+                        ptrId = t.fingerId;
+                        BeginPointer(t.position, now);
+                        break;
+                    }
+                }
+                else if (Input.GetMouseButtonDown(0))
+                {
+                    if (!PointerOverUI(-1)) { ptrId = PtrMouse; BeginPointer(Input.mousePosition, now); }
+                }
+                return;
+            }
+
+            if (ptrId == PtrMouse)
+            {
+                if (touchCount > 0) { EndPointer(lastPointerPos, now, false); return; }
+                Vector2 m = Input.mousePosition;
+                if (Input.GetMouseButton(0)) MovePointer(m, now);
+                if (Input.GetMouseButtonUp(0)) EndPointer(m, now, true);
+            }
+            else
+            {
+                bool found = false;
+                for (int i = 0; i < touchCount; i++)
+                {
+                    var t = Input.GetTouch(i);
+                    if (t.fingerId != ptrId) continue;
+                    found = true;
+                    if (t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary) MovePointer(t.position, now);
+                    if (t.phase == TouchPhase.Ended) { EndPointer(t.position, now, true); found = false; }
+                    else if (t.phase == TouchPhase.Canceled) { EndPointer(t.position, now, false); found = false; }
+                    break;
+                }
+                if (!found && ptrId != PtrNone) EndPointer(lastPointerPos, now, false);
+            }
+        }
+
+        void BeginPointer(Vector2 pos, float now)
+        {
+            pressStartPos = pos; lastPointerPos = pos; swipeAnchor = pos; pressStartTime = now; pressMoved = false;
+            lastDragTime = now;
+            if ((phase == Phase.ServeSetup || phase == Phase.ServeToss) && server == 0)
+            {
+                OnActionButton();  // tapping the court tosses the ball, then serves
+                pressMoved = true; // ...and must never be treated as a rally tap
+            }
+        }
+
+        void MovePointer(Vector2 pos, float now)
+        {
+            if (ActivePointerOverUI())
+            {
+                // second safety net: a finger that started on a HUD button (whose Began raycast can land a frame late)
+                // never slides the paddle or fires a gesture
+                lastPointerPos = pos; swipeAnchor = pos; pressMoved = true;
+                return;
+            }
+            Vector2 d = pos - lastPointerPos;
+            lastPointerPos = pos;
+            float tapSlop = Mathf.Max(14f, Screen.height * 0.018f);
+            if ((pos - pressStartPos).sqrMagnitude > tapSlop * tapSlop) pressMoved = true;
+            if (d.sqrMagnitude > 0.0001f)
+            {
+                // horizontal drag slides the paddle with the finger; there is no hidden near/far paddle depth any more
+                float dxW = d.x / (Screen.width * 0.5f) * 0.86f;
+                paddleX = Mathf.Clamp(paddleX + dxW, -0.82f, 0.82f);
+                lastDragTime = now;
+            }
+            if (IsBallIncoming)
+            {
+                Vector2 g = (pos - swipeAnchor) / Screen.height;
+                if (ClassifyGesture(g, out SwingKind kind, out float dirX, out float power))
+                {
+                    QueuePlayerShot(kind, dirX, power);
+                    swipeAnchor = pos; // a follow-up flick is measured from here
+                }
+            }
+            else
+            {
+                swipeAnchor = pos; // dragging before the ball is incoming only moves the paddle
+            }
+        }
+
+        void EndPointer(Vector2 pos, float now, bool valid)
+        {
+            int id = ptrId;
+            bool overUI = ActivePointerOverUI();
+            ptrId = PtrNone;
+            if (!valid || id == PtrNone || overUI) return;
+            if (!IsBallIncoming) return;
+            float dur = now - pressStartTime;
+            float tapSlop = Mathf.Max(14f, Screen.height * 0.018f);
+            if (!pressMoved && (pos - pressStartPos).magnitude < tapSlop && dur < 0.42f)
+            {
+                // TAP = DROP SHOT. Where you tap across the screen sets its direction.
+                float dirX = Mathf.Clamp((pos.x / Screen.width - 0.5f) * 2.2f, -1f, 1f);
+                QueuePlayerShot(SwingKind.Drop, dirX, 0.45f);
             }
         }
 
         void UpdateAutoPlayer(float dt, float udt)
         {
-            aimBias = 0f;
             if (phase == Phase.ServeSetup && server == 0)
             {
                 autoServeTimer -= dt;
@@ -424,30 +540,39 @@ namespace TableTennisHigh
                 {
                     float tx = Mathf.Clamp(playerPred.interceptPos.x, -0.82f, 0.82f);
                     paddleX = Mathf.MoveTowards(paddleX, tx, 2.6f * dt);
-                    paddleZ = Mathf.MoveTowards(paddleZ, PlayerReadyZ, 0.9f * dt);
                 }
                 playerRig.SetTargetX(paddleX);
-                playerRig.SetTargetZ(paddleZ);
+                playerRig.SetTargetZ(PlayerReadyZ);
                 if (incoming && !hasBufferedShot && !playerSwingActive && ballPos.z < playerRig.targetZ + 1.9f)
                 {
-                    SwingKind kind = SwingKind.Drive; bool queue = true;
+                    SwingKind kind = SwingKind.Drive; float dirX = 0f, power = 0.65f; bool queue = true;
                     if (debugForcePlayerShot >= 0)
                     {
                         if (debugForcePlayerShot == 3)
                         {
                             if (smashAvailable && Time.unscaledTime >= smashReadyTime) kind = SwingKind.Smash; else queue = false;
                         }
+                        else if (debugForcePlayerShot == 4) kind = SwingKind.Drop;
                         else kind = (SwingKind)Mathf.Clamp(debugForcePlayerShot, 0, 2);
+                        dirX = Random.Range(-0.7f, 0.7f); power = 0.75f;
                     }
-                    else if (smashAvailable && Time.unscaledTime >= smashReadyTime && Random.value < 0.6f) kind = SwingKind.Smash;
+                    else if (smashAvailable && Time.unscaledTime >= smashReadyTime && Random.value < 0.55f)
+                    {
+                        kind = SwingKind.Smash; dirX = Random.Range(-0.6f, 0.6f); power = 0.8f;
+                    }
                     else
                     {
                         float r = Random.value;
-                        if (r < 0.34f) kind = SwingKind.Topspin;
-                        else if (r < 0.54f) kind = SwingKind.Backspin;
+                        if (r < 0.12f) { kind = SwingKind.Drop; dirX = Random.Range(-0.8f, 0.8f); power = Random.Range(0.2f, 0.9f); }
+                        else if (r < 0.44f) { kind = SwingKind.Topspin; dirX = Random.Range(-0.9f, 0.9f); power = Random.Range(0.25f, 1f); }
+                        else if (r < 0.64f) { kind = SwingKind.Backspin; dirX = Random.Range(-0.8f, 0.8f); power = Random.Range(0.25f, 1f); }
+                        else { kind = SwingKind.Drive; dirX = Random.Range(-0.9f, 0.9f); power = Random.Range(0.25f, 1f); }
                     }
-                    // test driver only: queue the same input a human would (no direct physics bypass)
-                    if (queue) { hasBufferedShot = true; bufferedKind = kind; bufferedAt = Time.time; }
+                    // test driver only: queue the same buffered input a human would (no direct physics bypass)
+                    if (queue)
+                    {
+                        hasBufferedShot = true; bufferedKind = kind; bufferedDirX = dirX; bufferedPower = power; bufferedAt = Time.time;
+                    }
                 }
             }
         }
@@ -548,13 +673,13 @@ namespace TableTennisHigh
             server = forceServer >= 0 ? forceServer : ServerForCurrentPoint();
             isServe = false; serveOwnBounced = false; serveNetTouched = false; validBounce = false; lastHitter = -1;
             ballInPlay = true; ballVel = Vector3.zero; ballTop = ballSide = 0f; serveStrikeScheduled = false;
-            dragging = false; gestureBlocked = false; pressMoved = false; gestureSwipeDir = 0; slowmoT = 0f;
+            ptrId = PtrNone; pressMoved = false; slowmoT = 0f;
             CancelSwingsAndBuffer();
             rallyHits = 0; GamePointText = ComputeGamePointText();
             playerRig.SetMode(RigMode.Ready); oppRig.SetMode(RigMode.Ready);
             playerRig.ResetPoseTargets(0f, PlayerReadyZ); oppRig.ResetPoseTargets(0f, RivalReadyZ);
-            paddleX = 0f; paddleZ = PlayerReadyZ; aimBias = 0f;
-            playerRig.SetTargetX(paddleX); playerRig.SetTargetZ(paddleZ);
+            paddleX = 0f;
+            playerRig.SetTargetX(paddleX); playerRig.SetTargetZ(PlayerReadyZ);
             aiPredictTimer = 0f; playerPredTimer = 0f; aiPred = new BallPhysics.Prediction(); playerPred = new BallPhysics.Prediction();
             autoServeTimer = 0.82f;
             cam.SetServeLean(0f);
@@ -684,7 +809,7 @@ namespace TableTennisHigh
             if (who == 0)
             {
                 tx = Mathf.Clamp(paddleX * 0.62f + def.placementBias * 0.35f + jitter, -0.52f, 0.52f);
-                tz = Mathf.Clamp(Random.Range(def.depthMin, def.depthMax) + Mathf.Clamp((paddleZ - PlayerReadyZ) * 0.45f, -0.07f, 0.07f), 0.48f, 1.24f);
+                tz = Mathf.Clamp(Random.Range(def.depthMin, def.depthMax), 0.48f, 1.24f);
             }
             else
             {
@@ -699,11 +824,12 @@ namespace TableTennisHigh
             start.y = Mathf.Clamp(start.y, BallPhysics.TableTop + 0.16f, 1.55f);
             ballPos = start;
             Vector3 target = new Vector3(tx, BallPhysics.TableTop, tz);
-            Vector3 v = BallPhysics.SolveServe(start, target, top, side, out float flight, out bool ok, out float clr);
+            // per-serve pace (ServeDef.timeScale) keeps the slower, readable serve speeds while preserving each serve's character
+            Vector3 v = BallPhysics.SolveServe(start, target, top, side, def.timeScale, out float flight, out bool ok, out float clr);
             if (!ok)
             {
                 float safeZ = -Mathf.Sign(start.z) * 0.90f;
-                v = BallPhysics.SolveServe(start, new Vector3(0f, BallPhysics.TableTop, safeZ), top * 0.3f, side * 0.2f, out flight, out ok, out clr);
+                v = BallPhysics.SolveServe(start, new Vector3(0f, BallPhysics.TableTop, safeZ), top * 0.3f, side * 0.2f, 1f, out flight, out ok, out clr);
                 if (ok) { target = new Vector3(0f, BallPhysics.TableTop, safeZ); }
             }
             lastServeSolved = ok; lastServeClearance = clr;
@@ -809,9 +935,9 @@ namespace TableTennisHigh
 
             bool incoming = lastHitter == 1 && validBounce && ballVel.z < -0.15f;
             bool canSmash = incoming && ballPos.y > BallPhysics.TableTop + 0.18f && ballPos.y < 1.66f &&
-                            ballPos.z < playerRig.targetZ + 1.35f && ballPos.z > playerRig.targetZ - 0.45f;
+                            ballPos.z < playerRig.targetZ + 1.35f && ballPos.z > playerRig.targetZ - 0.90f;
             smashAvailable = canSmash && Time.unscaledTime >= smashReadyTime;
-            playerRig.SetTargetX(paddleX); playerRig.SetTargetZ(paddleZ);
+            playerRig.SetTargetX(paddleX); playerRig.SetTargetZ(PlayerReadyZ);
         }
 
         void UpdatePlayerPredictionAndAssist(float dt)
@@ -831,11 +957,12 @@ namespace TableTennisHigh
                 if (playerPred.valid)
                 {
                     playerRig.SetInterceptY(playerPred.interceptPos.y + 0.01f);
-                    bool noTouch = Time.time - lastDragTime > 0.55f && !Input.GetMouseButton(0) && Input.touchCount == 0 && !autoPlay;
+                    bool pointerHeld = ptrId != PtrNone;
+                    bool noTouch = Time.time - lastDragTime > 0.45f && !pointerHeld && !autoPlay;
                     if (SaveData.D.hitAssist == 1 && noTouch)
                     {
-                        float lx = Mathf.Clamp(playerPred.interceptPos.x + aimBias * 0.45f, -0.82f, 0.82f);
-                        paddleX = Mathf.MoveTowards(paddleX, lx, 1.55f * dt);
+                        float lx = Mathf.Clamp(playerPred.interceptPos.x, -0.82f, 0.82f);
+                        paddleX = Mathf.MoveTowards(paddleX, lx, 1.95f * dt);
                         playerRig.SetTargetX(paddleX);
                     }
                 }
@@ -865,26 +992,39 @@ namespace TableTennisHigh
         void TryStartPlayerSwing()
         {
             if (!hasBufferedShot) return;
-            if (Time.time - bufferedAt > 0.62f) { hasBufferedShot = false; return; }
+            if (Time.time - bufferedAt > ShotBufferLife)
+            {
+                Debug.Log($"[Buffer] expired kind={bufferedKind} age={Time.time - bufferedAt:0.00}s ballZ={ballPos.z:0.00} lastHitter={lastHitter} validBounce={validBounce}");
+                hasBufferedShot = false; return;
+            }
             if (phase != Phase.Rally || !validBounce || lastHitter != 1) return;
             float lead = FrameLead(PlayerSwingLead);
             BallPhysics.PredictBall(ballPos, ballVel, ballTop, ballSide, lead, out Vector3 predPos, out Vector3 predVel);
             float tz = playerRig.targetZ;
-            bool reach = predVel.z < -0.05f &&
-                         predPos.z >= tz - 0.60f && predPos.z <= tz + 0.52f &&
-                         Mathf.Abs(predPos.x - paddleX) <= 0.56f &&
-                         predPos.y >= 0.48f && predPos.y <= 1.80f;
-            if (!reach) return;
+            bool inX = Mathf.Abs(predPos.x - paddleX) <= 0.56f;
+            // The window reaches 1.05 m behind the ready plane: a deep, fast ball has already crossed the whole
+            // window by the time the 0.135 s swing lead is added, so the old 0.60 m back edge made those balls unhittable.
+            bool standard = predVel.z < -0.05f && inX &&
+                            predPos.z >= tz - 1.05f && predPos.z <= tz + 0.52f &&
+                            predPos.y >= 0.44f && predPos.y <= 1.85f;
+            bool early = false;
+            if (!standard && predVel.z < -0.05f && inX &&
+                predPos.z > tz + 0.52f && predPos.z <= tz + 1.25f &&
+                predPos.y >= 0.42f && predPos.y <= 1.65f)
+            {
+                // A drop shot / dink that dies before the normal contact zone: lunge forward and take it early.
+                early = BallPhysics.WillDieShort(ballPos, ballVel, ballTop, ballSide, tz + 0.52f, 1.3f);
+            }
+            if (!standard && !early) return;
 
             SwingKind kind = bufferedKind;
             if (kind == SwingKind.Smash && !smashAvailable) kind = SwingKind.Drive;
             hasBufferedShot = false;
             float rootX = cam.transform.position.x;
             float contactDx = predPos.x - rootX;
-            float px = paddleX;
-            float aim01 = Mathf.Clamp((px - predPos.x + aimBias * 0.22f) / 0.34f, -1f, 1f);
-            int variant = PlayerShotVariant(kind, contactDx, aim01);
+            int variant = PlayerShotVariant(kind, contactDx, bufferedDirX);
             playerSwingActive = true; playerSwingKind = kind; playerSwingVariant = variant;
+            playerSwingDirX = bufferedDirX; playerSwingPower = bufferedPower;
             playerSwingLead = lead; playerSwingT = 0f;
             playerSwingContactPos = predPos; playerSwingContactVel = predVel;
             playerRig.TriggerShot(kind, variant, predPos, lead);
@@ -896,6 +1036,8 @@ namespace TableTennisHigh
             if (phase != Phase.Rally || !validBounce || lastHitter != 1) return;
             SwingKind kind = playerSwingKind;
             int variant = playerSwingVariant;
+            float dirX = Mathf.Clamp(playerSwingDirX, -1f, 1f);
+            float power = Mathf.Clamp01(playerSwingPower);
             // Contact happens at the exact frame the rig reaches its contact pose: anchor the ball to the predicted
             // contact point so bat and ball meet exactly even if the frame delta varied slightly during the swing.
             ballPos = playerSwingContactPos; ballVel = playerSwingContactVel;
@@ -907,47 +1049,55 @@ namespace TableTennisHigh
             float sweetDx = Mathf.Abs(start.x - px);
             float sweetDy = Mathf.Abs(start.y - 1.14f);
             bool perfect = sweetDx < 0.16f && sweetDy < 0.13f;
-            float speedMul = (highGear ? 1.08f : 1f) * (perfect ? 1.03f : 1f);
-            speedMul *= 1f + Mathf.Clamp(rallyHits - 2, 0, 8) * 0.015f;
-            float offset = Mathf.Clamp(px - start.x, -0.38f, 0.38f) + aimBias * 0.22f;
-            float aim01 = Mathf.Clamp(offset / 0.34f, -1f, 1f);
+            float speedMul = (highGear ? 1.05f : 1f) * (perfect ? 1.03f : 1f);
+            speedMul *= 1f + Mathf.Clamp(rallyHits - 2, 0, 6) * HeatPaceGain;
+
+            // Gesture-driven placement: dirX steers left/right, power sets how deep the ball lands.
+            // Ball speeds are deliberately tuned slow and readable — see the *T constants at the top of the class.
             float tx, tzTarget, T, top, side, clearance;
+            float jx = Random.Range(-0.02f, 0.02f);
             switch (kind)
             {
                 case SwingKind.Topspin:
-                    tx = Mathf.Clamp(aim01 * 0.58f + Random.Range(-0.035f, 0.035f), -0.58f, 0.58f);
-                    tzTarget = Mathf.Clamp(1.00f + Random.Range(0.0f, 0.16f) + Mathf.Abs(aim01) * 0.04f, 0.90f, 1.20f);
-                    T = 0.52f / speedMul; top = 1.15f + (highGear ? 0.12f : 0f); clearance = 0.055f;
-                    side = Mathf.Clamp(aim01 * 0.34f + (variant == 1 ? -0.10f : 0.10f) * 0.6f, -0.38f, 0.38f);
+                    tx = Mathf.Clamp(dirX * 0.58f + jx, -0.58f, 0.58f);
+                    tzTarget = Mathf.Clamp(Mathf.Lerp(0.84f, 1.17f, power) + Random.Range(0f, 0.03f), 0.80f, 1.20f);
+                    T = PlayerTopspinT / speedMul; top = 1.10f + (highGear ? 0.12f : 0f); clearance = 0.055f;
+                    side = Mathf.Clamp(dirX * 0.28f + (dirX < -0.15f ? -0.05f : (dirX > 0.15f ? 0.05f : 0f)), -0.34f, 0.34f);
                     break;
                 case SwingKind.Backspin:
-                    tx = Mathf.Clamp(aim01 * 0.52f + Random.Range(-0.03f, 0.03f), -0.54f, 0.54f);
-                    tzTarget = Mathf.Clamp(0.58f + Random.Range(0.0f, 0.16f) + Mathf.Abs(aim01) * 0.05f, 0.52f, 0.86f);
-                    T = 0.64f / speedMul; top = -1.05f - (highGear ? 0.06f : 0f); clearance = 0.050f;
-                    side = Mathf.Clamp(aim01 * 0.18f, -0.24f, 0.24f);
+                    tx = Mathf.Clamp(dirX * 0.54f + jx, -0.54f, 0.54f);
+                    tzTarget = Mathf.Clamp(Mathf.Lerp(0.50f, 0.84f, power) + Random.Range(0f, 0.03f), 0.48f, 0.88f);
+                    T = PlayerChopT / speedMul; top = -1.05f - (highGear ? 0.06f : 0f); clearance = 0.050f;
+                    side = Mathf.Clamp(dirX * 0.14f, -0.22f, 0.22f);
+                    break;
+                case SwingKind.Drop:
+                    tx = Mathf.Clamp(dirX * 0.48f + jx * 0.6f, -0.48f, 0.48f);
+                    tzTarget = Mathf.Lerp(0.32f, 0.50f, power);
+                    T = PlayerDropT / speedMul; top = -0.95f; clearance = 0.050f;
+                    side = Mathf.Clamp(dirX * 0.06f, -0.08f, 0.08f);
                     break;
                 case SwingKind.Smash:
                     {
                         float aiWX = oppRig.LogicPointWorld.x;
-                        float aimSign = aiWX > 0.04f ? -1f : (aiWX < -0.04f ? 1f : (aim01 >= 0f ? 1f : -1f));
+                        float aimSign = aiWX > 0.04f ? -1f : (aiWX < -0.04f ? 1f : (dirX >= 0f ? 1f : -1f));
                         tx = Mathf.Clamp(aimSign * Mathf.Lerp(0.38f, 0.55f, Random.value), -0.57f, 0.57f);
                         tzTarget = Random.Range(0.98f, 1.20f);
-                        T = 0.31f / speedMul; top = 0.18f; clearance = 0.038f;
-                        side = Mathf.Clamp(aim01 * 0.12f + aimSign * 0.05f, -0.20f, 0.20f);
+                        T = PlayerSmashT / speedMul; top = 0.18f; clearance = 0.038f;
+                        side = Mathf.Clamp(dirX * 0.10f + aimSign * 0.05f, -0.20f, 0.20f);
                         break;
                     }
-                default:
-                    tx = Mathf.Clamp(aim01 * 0.56f + Random.Range(-0.04f, 0.04f), -0.57f, 0.57f);
-                    tzTarget = Mathf.Clamp(0.86f + Random.Range(0.0f, 0.17f) + Mathf.Abs(aim01) * 0.04f, 0.82f, 1.12f);
-                    T = 0.42f / speedMul; top = 0.34f + (highGear ? 0.12f : 0f); clearance = 0.045f;
-                    side = Mathf.Clamp(aim01 * 0.26f + (variant == 2 ? -0.20f : 0f), -0.36f, 0.36f);
+                default: // flat drive
+                    tx = Mathf.Clamp(dirX * 0.57f + jx, -0.57f, 0.57f);
+                    tzTarget = Mathf.Clamp(Mathf.Lerp(0.74f, 1.12f, power) + Random.Range(0f, 0.03f), 0.70f, 1.15f);
+                    T = PlayerDriveT / speedMul; top = 0.32f + (highGear ? 0.12f : 0f); clearance = 0.045f;
+                    side = Mathf.Clamp(dirX * 0.22f + (variant == 2 ? -0.12f : 0f), -0.32f, 0.32f);
                     break;
             }
             Vector3 target = new Vector3(tx, BallPhysics.TableTop, tzTarget);
             Vector3 v = BallPhysics.SolveShot(start, target, T, top, side, clearance, out float flight, out bool ok, out float clr);
             if (!ok)
             {
-                v = BallPhysics.SolveShot(start, new Vector3(0f, BallPhysics.TableTop, 0.92f), Mathf.Max(T, 0.66f) * 1.1f, top * 0.4f, 0f, clearance + 0.02f, out flight, out ok, out clr);
+                v = BallPhysics.SolveShot(start, new Vector3(0f, BallPhysics.TableTop, kind == SwingKind.Drop ? 0.44f : 0.92f), Mathf.Max(T, 0.72f) * 1.1f, top * 0.4f, 0f, clearance + 0.02f, out flight, out ok, out clr);
                 top *= 0.4f; side = 0f;
             }
             ballVel = v; ballTop = top; ballSide = side;
@@ -960,7 +1110,7 @@ namespace TableTennisHigh
                 statPerfects++;
                 if (Time.unscaledTime - lastPerfectTime > 0.8f) { lastPerfectTime = Time.unscaledTime; onSmallNote?.Invoke(variant == 1 ? "PERFECT BACKHAND!" : "PERFECT!"); }
             }
-            float heatGain = 9f + (perfect ? 7f : 0f) + (kind == SwingKind.Smash ? 7f : 0f) + (kind == SwingKind.Topspin || kind == SwingKind.Backspin ? 2f : 0f);
+            float heatGain = 9f + (perfect ? 7f : 0f) + (kind == SwingKind.Smash ? 7f : 0f) + (kind == SwingKind.Topspin || kind == SwingKind.Backspin || kind == SwingKind.Drop ? 2f : 0f);
             if (!highGear && !galleryMode) heat = Mathf.Min(100f, heat + heatGain * (rallyHits > 1 ? 1f : 0.5f));
 
             aiReactTimer = opp.reaction * Random.Range(0.8f, 1.2f);
@@ -968,12 +1118,19 @@ namespace TableTennisHigh
             float failChance = opp.errorRate * 0.055f;
             if (kind == SwingKind.Smash) failChance += Mathf.Clamp(0.28f - (opp.rating - 55f) * 0.0048f, 0.03f, 0.32f);
             if (kind == SwingKind.Topspin) failChance *= 0.8f;
+            if (kind == SwingKind.Drop)
+            {
+                // a well-disguised short ball makes the rival stretch: slower movers are likelier to miss it
+                failChance += Mathf.Clamp(0.11f - opp.moveSpeed * 0.028f, 0.015f, 0.06f);
+                aiErrorX = NextGaussian() * opp.errorRate * 0.55f;
+            }
             if (highGear) failChance += 0.025f;
-            failChance += Mathf.Clamp(rallyHits - 1, 0, 8) * 0.012f * (opp.errorRate / 0.21f);
+            // slower balls make rallies longer, so per-hit rally pressure is roughly halved (was 0.012) to keep totals fair
+            failChance += Mathf.Clamp(rallyHits - 1, 0, 8) * 0.006f * (opp.errorRate / 0.21f);
             aiFaultRoll = Random.value < failChance;
             aiPredictTimer = 0f; aiPred = new BallPhysics.Prediction();
 
-            trailWidth = kind == SwingKind.Smash ? 1.55f : (kind == SwingKind.Topspin ? 1.28f : (kind == SwingKind.Backspin ? 1.06f : 1.02f));
+            trailWidth = kind == SwingKind.Smash ? 1.55f : (kind == SwingKind.Topspin ? 1.28f : (kind == SwingKind.Backspin ? 1.06f : (kind == SwingKind.Drop ? 0.86f : 1.02f)));
             if (highGear) trailWidth = Mathf.Max(trailWidth, 1.35f);
             trailColor = highGear ? Color.Lerp(new Color(0.98f, 0.96f, 0.90f), new Color(1f, 0.84f, 0.52f), 0.65f) : SpinTrailColor(top, side, kind);
             PlayHitFx(true, kind, ballPos, v, new Color(1f, 0.84f, 0.52f), new Color(0.78f, 0.92f, 1f), new Color(0.72f, 0.94f, 0.80f), new Color(0.98f, 0.96f, 0.90f));
@@ -989,6 +1146,7 @@ namespace TableTennisHigh
             SwingKind kind = aiSwingKind;
             int variant = aiSwingVariant;
             bool fault = aiSwingFault;
+            bool diggingDrop = lastShotKind == SwingKind.Drop; // stretched forward to a short ball → soft, defensive return
             // Anchor to the rival rig's exact contact point so the paddle always meets the ball cleanly.
             ballPos = aiSwingContactPos; ballVel = aiSwingContactVel;
             Vector3 start = ballPos;
@@ -996,7 +1154,8 @@ namespace TableTennisHigh
             oppRig.RealignContact(start);
 
             float aiTempo = Mathf.Lerp(0.94f, 1.08f, Mathf.InverseLerp(60f, 98f, opp.rating));
-            float tempo = aiTempo * (1f + Mathf.Clamp(rallyHits - 2, 0, 8) * 0.016f);
+            float tempo = aiTempo * (1f + Mathf.Clamp(rallyHits - 2, 0, 6) * AiRallyTempoGain);
+            if (diggingDrop) tempo *= 0.86f;
             float playerWX = playerRig.LogicPointWorld.x;
             int aimSign = playerWX > 0.04f ? -1 : (playerWX < -0.04f ? 1 : (Random.value < 0.5f ? -1 : 1));
             if (kind == SwingKind.Backspin)
@@ -1010,26 +1169,32 @@ namespace TableTennisHigh
             {
                 case SwingKind.Topspin:
                     tx = Mathf.Clamp(aimSign * Mathf.Lerp(0.38f, 0.58f, Random.value), -0.58f, 0.58f);
-                    tz = -Mathf.Lerp(0.98f, 1.20f, Random.value);
-                    T = 0.54f / tempo; top = 1.12f; clearance = 0.055f;
+                    tz = -Mathf.Lerp(0.96f, 1.18f, Random.value);
+                    T = AiTopspinT / tempo; top = 1.08f; clearance = 0.055f;
                     side = Mathf.Clamp(-aimSign * Random.Range(0.16f, 0.30f), -0.34f, 0.34f);
                     break;
                 case SwingKind.Backspin:
                     tx = Mathf.Clamp(aimSign * Mathf.Lerp(0.28f, 0.52f, Random.value), -0.56f, 0.56f);
-                    tz = -Mathf.Lerp(0.56f, 0.80f, Random.value);
-                    T = 0.66f / tempo; top = -1.05f; clearance = 0.050f;
+                    tz = -Mathf.Lerp(0.52f, 0.80f, Random.value);
+                    T = AiChopT / tempo; top = -1.05f; clearance = 0.050f;
                     side = Mathf.Clamp(Random.Range(-0.16f, 0.16f), -0.18f, 0.18f);
+                    break;
+                case SwingKind.Drop:
+                    tx = Mathf.Clamp(aimSign * Mathf.Lerp(0.10f, 0.44f, Random.value), -0.48f, 0.48f);
+                    tz = -Mathf.Lerp(0.32f, 0.50f, Random.value);
+                    T = AiDropT / tempo; top = -0.95f; clearance = 0.050f;
+                    side = Mathf.Clamp(Random.Range(-0.06f, 0.06f), -0.08f, 0.08f);
                     break;
                 case SwingKind.Smash:
                     tx = Mathf.Clamp(aimSign * Mathf.Lerp(0.40f, 0.57f, Random.value), -0.58f, 0.58f);
-                    tz = -Mathf.Lerp(0.96f, 1.18f, Random.value);
-                    T = 0.32f / tempo; top = 0.16f; clearance = 0.038f;
+                    tz = -Mathf.Lerp(0.94f, 1.16f, Random.value);
+                    T = AiSmashT / tempo; top = 0.18f; clearance = 0.038f;
                     side = Mathf.Clamp(Random.Range(-0.10f, 0.10f), -0.14f, 0.14f);
                     break;
                 default:
-                    tx = Mathf.Clamp(aimSign * Mathf.Lerp(0.34f, 0.56f, Random.value), -0.57f, 0.57f);
-                    tz = -Mathf.Lerp(0.84f, 1.10f, Random.value);
-                    T = 0.44f / tempo; top = 0.32f; clearance = 0.045f;
+                    tx = Mathf.Clamp(aimSign * Mathf.Lerp(0.34f, 0.56f, Random.value) * (diggingDrop ? 0.72f : 1f), -0.57f, 0.57f);
+                    tz = -Mathf.Lerp(0.84f, 1.10f, Random.value) * (diggingDrop ? 0.84f : 1f);
+                    T = AiDriveT / tempo * (diggingDrop ? 1.16f : 1f); top = diggingDrop ? 0.50f : 0.32f; clearance = 0.045f;
                     side = Mathf.Clamp(Random.Range(-0.22f, 0.22f), -0.26f, 0.26f);
                     break;
             }
@@ -1040,7 +1205,7 @@ namespace TableTennisHigh
                 // rare unforced error: AI sends it wide/long
                 float fx = (Random.value < 0.5f ? -1f : 1f) * Random.Range(0.86f, 1.00f);
                 float fz = -Random.Range(0.55f, 0.95f);
-                float TF = 0.62f;
+                float TF = 0.80f;
                 v = new Vector3((fx - start.x) / TF, (BallPhysics.TableTop - start.y) / TF - 0.5f * BallPhysics.Gravity * TF, (fz - start.z) / TF);
                 top = 0.20f; side = 0f; ok = true; flight = TF; clr = 0f;
             }
@@ -1050,7 +1215,7 @@ namespace TableTennisHigh
                 v = BallPhysics.SolveShot(start, target, T, top, side, clearance, out flight, out ok, out clr);
                 if (!ok)
                 {
-                    v = BallPhysics.SolveShot(start, new Vector3(0f, BallPhysics.TableTop, -0.92f), Mathf.Max(T, 0.66f) * 1.1f, top * 0.4f, 0f, clearance + 0.02f, out flight, out ok, out clr);
+                    v = BallPhysics.SolveShot(start, new Vector3(0f, BallPhysics.TableTop, -0.92f), Mathf.Max(T, 0.72f) * 1.1f, top * 0.4f, 0f, clearance + 0.02f, out flight, out ok, out clr);
                     top *= 0.4f; side = 0f;
                 }
             }
@@ -1060,7 +1225,7 @@ namespace TableTennisHigh
             if (!highGear && !galleryMode) heat = Mathf.Min(100f, heat + 3.2f);
 
             trailColor = SpinTrailColor(top, side, kind);
-            trailWidth = kind == SwingKind.Smash ? 1.42f : (kind == SwingKind.Topspin ? 1.22f : (kind == SwingKind.Backspin ? 1.04f : 0.98f));
+            trailWidth = kind == SwingKind.Smash ? 1.42f : (kind == SwingKind.Topspin ? 1.22f : (kind == SwingKind.Backspin ? 1.04f : (kind == SwingKind.Drop ? 0.84f : 0.98f)));
             Color gold = new Color(1f, 0.80f, 0.52f), cream = new Color(1f, 0.92f, 0.80f);
             Color fxc = kind == SwingKind.Smash ? gold : Color.Lerp(new Color(0.96f, 0.94f, 0.88f), opp.Paddle.accent, 0.28f); fxc.a = 1f;
             if (kind == SwingKind.Smash)
@@ -1072,16 +1237,18 @@ namespace TableTennisHigh
             }
             else
             {
-                fx.HitBurst(start, fxc, 0.76f, 9, 1.55f);
+                fx.HitBurst(start, fxc, kind == SwingKind.Drop ? 0.52f : 0.76f, 9, 1.55f);
                 if (kind == SwingKind.Topspin)
                     fx.DirectionalBurst(start, new Color(0.68f, 0.90f, 1.0f), new Vector3(v.x * 0.25f, 0.90f, v.z * 0.32f), 13, 2.15f, 1.0f);
                 else if (kind == SwingKind.Backspin)
                     fx.DirectionalBurst(start, new Color(0.64f, 0.98f, 0.78f), new Vector3(v.x * 0.16f, -0.72f, Mathf.Abs(v.z) * 0.22f), 14, 1.85f, 1.0f);
+                else if (kind == SwingKind.Drop)
+                    fx.DirectionalBurst(start, new Color(0.84f, 0.97f, 0.94f), new Vector3(v.x * 0.20f, -0.30f, v.z * 0.34f), 8, 1.35f, 1.0f);
                 else
                     fx.DirectionalBurst(start, new Color(0.99f, 0.94f, 0.86f), new Vector3(v.x * 0.35f, 0.10f, v.z * 0.45f), 8, 1.65f, 0.85f);
-                cam.Punch(kind == SwingKind.Topspin ? 0.18f : 0.13f);
+                cam.Punch(kind == SwingKind.Topspin ? 0.18f : (kind == SwingKind.Drop ? 0.09f : 0.13f));
                 if (kind == SwingKind.Backspin) cam.Shake(0.04f, 0.12f);
-                AudioManager.I?.Sfx("paddle_" + Random.Range(0, 4), 0.64f, 0.95f);
+                AudioManager.I?.Sfx("paddle_" + Random.Range(0, 4), kind == SwingKind.Drop ? 0.54f : 0.64f, kind == SwingKind.Drop ? 1.14f : 0.95f);
             }
             PostShotCallout(false, kind, top, side);
             playerPredTimer = 0f; playerPred = new BallPhysics.Prediction();
@@ -1094,13 +1261,22 @@ namespace TableTennisHigh
             if (kind == SwingKind.Smash) return new Color(1f, 0.82f, 0.50f);
             if (kind == SwingKind.Topspin) return new Color(0.62f, 0.86f, 1.0f);
             if (kind == SwingKind.Backspin) return new Color(0.62f, 0.96f, 0.76f);
+            if (kind == SwingKind.Drop) return new Color(0.80f, 0.95f, 0.92f);
             if (Mathf.Abs(side) > 0.45f) return new Color(0.84f, 0.78f, 1.0f);
             return new Color(0.96f, 0.94f, 0.88f);
         }
 
         void PlayHitFx(bool player, SwingKind kind, Vector3 pos, Vector3 vel, Color gold, Color sky, Color grass, Color cream)
         {
-            if (kind == SwingKind.Smash)
+            if (kind == SwingKind.Drop)
+            {
+                // soft, cushioned touch: pale mint puff, tiny push, quiet muffled bat sound
+                fx.HitBurst(pos, new Color(0.84f, 0.97f, 0.94f), 0.50f, 6, 1.05f);
+                fx.DirectionalBurst(pos, new Color(0.80f, 0.97f, 0.92f), new Vector3(vel.x * 0.20f, -0.28f, vel.z * 0.30f), 8, 1.30f, 1.0f);
+                cam.Punch(0.09f);
+                AudioManager.I?.Sfx("paddle_" + Random.Range(0, 4), 0.58f, highGear ? 1.08f : 1.16f);
+            }
+            else if (kind == SwingKind.Smash)
             {
                 fx.SmashBurst(pos, gold);
                 fx.FlashLight(pos, new Color(1f, 0.9f, 0.7f), 5f, 0.22f);
@@ -1147,6 +1323,11 @@ namespace TableTennisHigh
                 title = owner + "SMASH"; ck = 3; col = new Color(1.0f, 0.82f, 0.42f);
                 sub = $"FLAT POWER · {rpm:N0} RPM · TOO HOT TO HANDLE";
             }
+            else if (kind == SwingKind.Drop)
+            {
+                title = owner + "DROP SHOT"; ck = 4; col = new Color(0.70f, 0.95f, 0.88f);
+                sub = $"SOFT TOUCH · {rpm:N0} RPM · FLOATS & DIES SHORT";
+            }
             else
             {
                 title = owner + "DRIVE"; ck = 0; col = new Color(0.96f, 0.93f, 0.84f);
@@ -1189,7 +1370,9 @@ namespace TableTennisHigh
             {
                 float desiredX = Mathf.Clamp(aiPred.interceptPos.x + aiErrorX, -0.86f, 0.86f);
                 float desiredY = Mathf.Clamp(aiPred.interceptPos.y + 0.01f, 0.74f, 1.58f);
-                float maxSpeed = opp.moveSpeed * 0.92f;
+                // Footwork is scaled to the slower ball speeds: the old 0.92 factor assumed ~40 % less air time,
+                // so 0.68 keeps the same "can be stretched by wide shots" balance without making rivals statues.
+                float maxSpeed = opp.moveSpeed * 0.68f;
                 float newX = Mathf.MoveTowards(oppRig.targetX, desiredX, maxSpeed * dt);
                 oppRig.SetTargetX(newX);
                 oppRig.SetInterceptY(desiredY);
@@ -1201,22 +1384,32 @@ namespace TableTennisHigh
             float lead = FrameLead(AiSwingLead);
             BallPhysics.PredictBall(ballPos, ballVel, ballTop, ballSide, lead, out Vector3 predPos, out Vector3 predVel);
             if (predVel.z < 0.25f) return;
-            if (predPos.z < 1.20f || predPos.z > 1.94f) return;
-            if (predPos.y < 0.48f || predPos.y > 1.82f) return;
+            if (predPos.y < 0.42f || predPos.y > 1.82f) return;
+            // Normal balls are met as they reach the rival's strike plane. Short balls (drop shots) die before that
+            // plane, so the rival waits for the ball to rise and takes it near its post-bounce apex instead.
+            bool normalWindow = predPos.z >= 1.20f && predPos.z <= 1.94f;
+            bool shortWindow = aiPred.valid && aiPred.shortBall && predPos.z >= 0.45f && predPos.z <= 1.36f && ballVel.y <= 0.9f;
+            if (!normalWindow && !shortWindow) return;
             if (Mathf.Abs(predPos.x - oppRig.targetX) > opp.reach + 0.14f) return;
 
             SwingKind kind = SwingKind.Drive;
-            bool canSmash = predPos.y > BallPhysics.TableTop + 0.20f && Mathf.Abs(predPos.x) < 0.88f;
+            // Slower balls sit up higher for longer, so the smash gate is stricter than v2 (had to be > table + 0.20)
+            // and the chance is scaled down — rivals now smash only when the ball genuinely pops up.
+            bool canSmash = predPos.y > BallPhysics.TableTop + 0.32f && Mathf.Abs(predPos.x) < 0.88f;
             float r = Random.value;
-            if (debugForceRivalShot >= 0) kind = (SwingKind)Mathf.Clamp(debugForceRivalShot, 0, 3);
-            else if (canSmash && r < opp.smashChance) kind = SwingKind.Smash;
+            if (debugForceRivalShot >= 0) kind = (SwingKind)Mathf.Clamp(debugForceRivalShot, 0, 4); // 0..4 = drive/topspin/chop/smash/drop
+            else if (shortWindow && !normalWindow) kind = SwingKind.Drive;      // digging out a drop shot: controlled push
+            else if (lastShotKind == SwingKind.Drop) kind = SwingKind.Drive;    // no smash / loop off a drop shot — just dig it back
+            else if (canSmash && r < opp.smashChance * 0.85f) kind = SwingKind.Smash;
             else if (ballTop < -0.30f && Random.value < 0.72f) kind = SwingKind.Topspin;
             else
             {
                 float tp = opp.topspinChance;
                 float rr = Random.value;
+                float dropChance = Mathf.Lerp(0.015f, 0.085f, Mathf.InverseLerp(60f, 98f, opp.rating)); // AI drop shot variety
                 if (rr < tp) kind = SwingKind.Topspin;
                 else if (rr > 0.88f && opp.aggression < 0.80f) kind = SwingKind.Backspin;
+                else if (rr > 0.62f && rr < 0.62f + dropChance && predPos.y > 0.86f && lastShotKind != SwingKind.Backspin) kind = SwingKind.Drop;
                 else kind = SwingKind.Drive;
             }
             float localBallX = -(predPos.x - oppRig.targetX);
@@ -1280,6 +1473,7 @@ namespace TableTennisHigh
             if (lastShotKind == SwingKind.Smash) return "SMASHED! Too hot to handle";
             if (lastShotKind == SwingKind.Topspin) return "Heavy topspin does the damage";
             if (lastShotKind == SwingKind.Backspin) return "The chop checks and skids past the paddle";
+            if (lastShotKind == SwingKind.Drop) return "The drop shot dies on the table";
             if (rallyHits >= 8) return $"{rallyHits}-shot rally — brilliant table tennis!";
             return "Placed with precision";
         }
@@ -1303,7 +1497,12 @@ namespace TableTennisHigh
             }
             else
             {
-                if (validBounce) AwardPoint(lastHitter, lastHitter == 0 ? "WINNER!" : "POINT LOST", lastHitter == 0 ? WinnerSubtitle() : "The ball flew past you");
+                if (validBounce)
+                {
+                    if (lastHitter == 1)
+                        Debug.Log($"[Miss] rival ball reached the floor: ball=({ballPos.x:0.00},{ballPos.y:0.00},{ballPos.z:0.00}) paddleX={paddleX:0.00} buf={hasBufferedShot} swing={playerSwingActive} predValid={(playerPred.valid ? 1 : 0)} predX={playerPred.interceptPos.x:0.00} predShort={(playerPred.shortBall ? 1 : 0)} predTime={playerPred.interceptTime:0.00} rally={rallyHits}");
+                    AwardPoint(lastHitter, lastHitter == 0 ? "WINNER!" : "POINT LOST", lastHitter == 0 ? WinnerSubtitle() : "The ball flew past you");
+                }
                 else AwardPoint(1 - lastHitter, lastHitter == 0 ? "OUT!" : "POINT WON", lastHitter == 0 ? "Your shot missed the table" : $"{opp.name.Split(' ')[0]} sent it wide");
             }
         }

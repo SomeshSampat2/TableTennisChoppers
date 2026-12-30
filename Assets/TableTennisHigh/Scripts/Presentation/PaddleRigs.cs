@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace TableTennisHigh
 {
     public enum RigMode { Ready, Rally, Celebrate, Dejected }
-    public enum SwingKind { Drive, Topspin, Backspin, Smash, Serve }
+    public enum SwingKind { Drive, Topspin, Backspin, Smash, Drop, Serve }
     public enum ServeStage { None, Held, Toss, Strike }
 
     /// <summary>World-space paddle pose. blade = centre of the blade face; rot = +Z front rubber normal, +Y blade tip.</summary>
@@ -148,6 +148,7 @@ namespace TableTennisHigh
                     if (variant == 1) return shots["drive_bh"];
                     if (variant == 2) return shots["drive_hook"];
                     return shots["drive_fh"];
+                case SwingKind.Drop: return shots[variant == 1 ? "drop_bh" : "drop_fh"];
                 default: return shots["drive_fh"];
             }
         }
@@ -277,6 +278,23 @@ namespace TableTennisHigh
                 contactN = V(0.0f, -0.32f, 0.947f), contactT = V(0.25f, 0.90f, 0.25f),
                 strikeCtrl = V(-0.012f, 0.030f, -0.022f),
                 followOffset = V(0.100f, -0.120f, 0.130f), followN = V(0.05f, -0.30f, 0.95f), followT = V(0.30f, 0.90f, 0.30f)
+            };
+
+            // Drop shot — a soft, cushioned push: bat starts just behind the ball with an open face,
+            // eases through the back/bottom of the ball and finishes with a short, gentle follow-through.
+            shots["drop_fh"] = new ShotStyle
+            {
+                windOffset = V(0.075f, -0.040f, -0.060f), windN = V(0.10f, 0.18f, 0.98f), windT = V(-0.22f, 0.96f, 0.08f),
+                contactN = V(0.0f, 0.10f, 0.995f), contactT = V(-0.20f, 0.96f, 0.16f),
+                strikeCtrl = V(0.010f, -0.010f, -0.014f),
+                followOffset = V(-0.060f, 0.045f, 0.075f), followN = V(-0.10f, 0.24f, 0.96f), followT = V(-0.25f, 0.94f, 0.20f)
+            };
+            shots["drop_bh"] = new ShotStyle
+            {
+                windOffset = V(-0.065f, -0.035f, -0.060f), windN = V(-0.10f, 0.18f, 0.98f), windT = V(0.22f, 0.96f, 0.08f),
+                contactN = V(0.0f, 0.10f, 0.995f), contactT = V(0.20f, 0.96f, 0.16f),
+                strikeCtrl = V(-0.010f, -0.010f, -0.014f),
+                followOffset = V(0.055f, 0.045f, 0.075f), followN = V(0.10f, 0.24f, 0.96f), followT = V(0.25f, 0.94f, 0.20f)
             };
         }
     }

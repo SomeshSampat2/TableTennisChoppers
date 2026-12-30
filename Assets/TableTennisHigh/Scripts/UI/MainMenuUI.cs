@@ -544,7 +544,7 @@ namespace TableTennisHigh
             UIFactory.MakeToggle(panel, new Vector2(730, 314), SaveData.D.screenShake == 1, v => { SaveData.D.screenShake = v ? 1 : 0; SaveData.Save(); });
             MakeSettingIcon(panel, Ico.open_with, "UI/ui_orb_green", UITheme.White, 44, 390);
             UIFactory.Txt(panel, "AssistL", "HIT ASSIST", UIFonts.Display, 27, UITheme.Ink, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(118, 384), new Vector2(430, 34));
-            UIFactory.Txt(panel, "AssistD", "Gently lines up your paddle when idle — you still tap or swipe to swing.", UIFonts.BodySemi, 18, UITheme.Muted, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(118, 420), new Vector2(590, 26));
+            UIFactory.Txt(panel, "AssistD", "Slides your paddle to the ball when idle — you still flick to swing.", UIFonts.BodySemi, 18, UITheme.Muted, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(118, 420), new Vector2(590, 26));
             UIFactory.MakeToggle(panel, new Vector2(730, 388), SaveData.D.hitAssist == 1, v => { SaveData.D.hitAssist = v ? 1 : 0; SaveData.Save(); });
             UIFactory.Img(panel, "Div2", null, new Color(0.86f, 0.81f, 0.71f, 0.85f), UIFactory.TL, UIFactory.TL, new Vector2(42, 466), new Vector2(1386, 2));
 
@@ -553,9 +553,9 @@ namespace TableTennisHigh
             ctrl.Pin(UIFactory.TL, UIFactory.TL, new Vector2(42, 484), new Vector2(1386, 146));
             var cbg = ctrl.gameObject.AddComponent<Image>(); cbg.sprite = UIFactory.S("UI/ui_r24"); cbg.type = Image.Type.Sliced; cbg.color = new Color(0.955f, 0.925f, 0.850f, 1f); cbg.raycastTarget = false;
             UIFactory.Txt(ctrl, "Title", "CONTROLS", UIFonts.BodyBold, 20, UITheme.ForestMid, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(24, 12), new Vector2(300, 26));
-            UIFactory.Txt(ctrl, "L1", "Mobile:  drag to move & aim  ·  tap = drive  ·  swipe ↑ topspin  ·  swipe ↓ chop  ·  SMASH button  ·  TOSS then SERVE — nothing auto-swings", UIFonts.BodySemi, 19, UITheme.InkSoft, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(24, 44), new Vector2(1336, 26));
-            UIFactory.Txt(ctrl, "L2", "Desktop:  drag / A D W S move  ·  left-click drive  ·  Q/Shift topspin  ·  E/Ctrl chop  ·  SPACE smash  ·  1–6 serve  ·  ESC pause", UIFonts.BodySemi, 19, UITheme.InkSoft, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(24, 74), new Vector2(1336, 26));
-            UIFactory.Txt(ctrl, "L3", "Serve:  pick a card, tap TOSS, tap SERVE as the ball peaks. Dropped tosses retry; the bat meets the ball on every serve.", UIFonts.BodySemi, 19, UITheme.InkSoft, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(24, 104), new Vector2(1336, 26));
+            UIFactory.Txt(ctrl, "L1", "Mobile:  drag to slide  ·  tap = drop shot  ·  swipe ↑ topspin  ·  swipe ↓ chop  ·  swipe ← → drive  ·  SMASH  ·  TOSS then SERVE", UIFonts.BodySemi, 19, UITheme.InkSoft, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(24, 44), new Vector2(1336, 26));
+            UIFactory.Txt(ctrl, "L2", "Desktop:  A D move  ·  W/↑ topspin  ·  S/↓ chop  ·  F drive  ·  C drop  ·  mouse flick or click  ·  SPACE smash  ·  1–6 serve  ·  ESC pause", UIFonts.BodySemi, 19, UITheme.InkSoft, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(24, 74), new Vector2(1336, 26));
+            UIFactory.Txt(ctrl, "L3", "Shots follow your finger: flick direction aims the ball (↑ topspin, ↓ chop, ← → drive, tap = drop shot), and longer flicks land deeper.", UIFonts.BodySemi, 19, UITheme.InkSoft, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(24, 104), new Vector2(1336, 26));
 
             UIFactory.Txt(panel, "SaveNote", "Settings save automatically to this device.", UIFonts.BodySemi, 18, UITheme.Muted, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(42, 656), new Vector2(600, 26));
             var reset = UIFactory.ArtBtn(panel, "ResetBtn", "UI/ui_btn_coral", UIFactory.TL, UIFactory.TL, new Vector2(42, 716), new Vector2(310, 76), OnResetClicked, 1.035f);
@@ -594,17 +594,17 @@ namespace TableTennisHigh
         // ==================================================================
         void BuildHowTo()
         {
-            howtoScreen = MakeSubScreen("HowToScreen", out var panel, "PLAYBOOK", "Master movement, six serves and four rally shots. First to 11, win by 2 at deuce.");
-            string[] titles = { "MOVE & AIM", "CHOOSE YOUR SERVE", "TOPSPIN LOOP", "BACKSPIN CHOP", "SMASH", "SCORING & HIGH GEAR" };
-            string[] icons = { Ico.open_with, Ico.sports_tennis, Ico.trending_up, Ico.trending_down, Ico.flash_on, Ico.emoji_events };
+            howtoScreen = MakeSubScreen("HowToScreen", out var panel, "PLAYBOOK", "Tap to drop, flick up for topspin, down to chop, sideways to drive. First to 11, win by 2.");
+            string[] titles = { "MOVE & SLIDE", "SWIPE ↑ · TOPSPIN", "SWIPE ↓ · CHOP", "TAP · DROP SHOT", "← → DRIVE & SMASH", "AIM & HIGH GEAR" };
+            string[] icons = { Ico.open_with, Ico.trending_up, Ico.trending_down, Ico.touch_app, Ico.swipe, Ico.emoji_events };
             string[] descs =
             {
-                "Drag anywhere on the court to move your paddle, then TAP or CLICK as the ball arrives to drive (desktop: mouse or A/D/W/S, left-click). Nothing swings automatically — if you don't play the ball, it flies past you.",
-                "Pick from 6 serves in the bottom tray (tap or keys 1–6 / Z–X): Pendulum, Reverse Pendulum, Tomahawk, Hook, Ghost Chop and Flick Punch. Tap TOSS, then tap SERVE as the ball peaks. Each serve shows its own wind-up, exact bat-to-ball contact and follow-through.",
-                "Swipe UP (or press Q / Shift) as the ball arrives to loop a heavy topspin. The bat drops under the ball, brushes up and over the top, then the ball dips onto the table and kicks forward off the bounce.",
-                "Swipe DOWN (or press E / Ctrl) to chop. The bat rises above the ball and slices down underneath it, sending the ball over with reverse spin that floats, checks and barely crawls off the bounce.",
-                "When the SMASH button glows gold, press it (or SPACE) to unleash a flat winner at the open corner. It works as a normal drive tap when not glowing; smashes need a moment to recharge.",
-                "Keep rallies alive and use variety to fill HIGH GEAR — at 100% every shot supercharges for a few seconds. Watch the spin call-out and trail colour to read incoming topspin (cyan) or backspin (green). First to 11, win by 2 at 10–10."
+                "Drag left or right on the court to slide your paddle with your finger. Hit Assist gently lines it up whenever you rest. Nothing swings on its own — every shot needs your flick or tap, and your gesture waits over a second for the ball to arrive.",
+                "Flick UP as the ball arrives to loop a heavy topspin. Flick up-left or up-right to steer it into that corner, and flick longer for a deeper, faster loop. The ball dips over the net and kicks forward off the bounce.",
+                "Flick DOWN to chop. The bat slices under the ball and sends it over with heavy backspin that floats, checks and sits up off the bounce. Angle the flick down-left or down-right to place it, and keep it short for a real problem ball.",
+                "A quick TAP is a soft drop shot that floats over the net and dies near the front of the table — tap on the left or right half of the screen to aim it. The rival has to stretch forward, so a weak reply often pops up for your smash.",
+                "Flick LEFT or RIGHT for a flat drive to that side. When the SMASH button glows gold, tap it (or SPACE) for a flat winner aimed at the open corner; it plays a steady drive when not glowing. Desktop keys: F drive, W/↑ topspin, S/↓ chop, C drop, hold A/D to steer.",
+                "Direction places the ball, flick length sets depth. Keep rallies alive to fill HIGH GEAR — at 100% every shot supercharges for a few seconds. Read incoming spin by colour: cyan topspin, green backspin, mint drop shot. First to 11, win by 2 at 10–10."
             };
             Color[] cols = { UITheme.Teal, UITheme.Gold, UITheme.Blue, UITheme.Green, UITheme.Coral, UITheme.ForestMid };
             string[] orbs = { "UI/ui_orb_teal", "UI/ui_orb_gold", "UI/ui_orb_blue", "UI/ui_orb_green", "UI/ui_orb_coral", "UI/ui_orb_forest" };

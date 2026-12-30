@@ -6,6 +6,14 @@ You see only your own paddle in front of you and your rival's paddle waiting acr
 
 Master six distinct serves, climb the **Road to High** career ladder across **eleven** rivals — including Indian final boss **Arjun Mehta "The Bengal Tiger"** — charge **HIGH GEAR**, and collect pro paddles in the Locker.
 
+**v3.0 is the "touch mechanics" pass — slower, readable ball &amp; finger-driven shots:**
+- **Lower, readable ball speeds everywhere** — rally shots, smashes, AI returns, rally-heat acceleration and all six serves were re-timed (roughly 30–40 % slower in flight) so you can read the spin, move your paddle and pick your shot.
+- **Shots follow your finger (gesture controls):** **swipe UP = topspin loop**, **swipe DOWN = backspin chop**, **swipe LEFT / RIGHT = flat drive to that side**, **TAP = drop shot** (tap left/right to aim it). Diagonals steer the ball left/right and flick length sets depth — every shot is aimed by gesture rather than by hidden paddle offsets.
+- **Drop shot** — a new soft backspin touch that floats over the net and dies near the front of the table; it has its own paddle animation, trail, callout and AI response (the rival must stretch forward and dig it back softly, and weaker rivals often miss it). The AI can also surprise you with its own drop shots.
+- **Cleaner touch input** — the paddle now only slides left/right (no hidden near/far depth drag), one tracked finger at a time so HUD fingers never break a gesture, early flicks buffer for over a second and can be overwritten before contact.
+- **AI that can play short balls** — ball prediction now finds the post-bounce apex of drop shots so both the rival and Hit Assist can reach dying short balls.
+- **Keyboard &amp; mouse parity** — `W/↑` topspin, `S/↓` chop, `F` drive, `C` drop, hold `A/D` to steer; mouse flick = gesture, click = drop shot, `SPACE` = smash (or drive), `A/D` move.
+
 **v2.3 is the "Table Tennis Choppers" identity & polish pass:**
 - **Renamed to Table Tennis Choppers everywhere** — main-menu logo and top bar, brand emblem, app icon, window/app name (`Table Tennis Choppers`), bundle id (`com.highlinestudios.tabletennischoppers`), save key (`TTC_Save_v2`), table watermarks, apron plates, net tape, match ball prints, court signboards, HUD team name, VS intro, rival file and career-complete copy, README and capture sets.
 - **Empty, real-world rackets** — every rubber face is now a plain pro topsheet (pimple grain, moulded sheen, zero print): no wordmarks or labels on any paddle, in first-person, on the rival's paddle, on the menu diorama, in the Locker and on Quick Match cards.
@@ -92,27 +100,31 @@ Landscape-only on mobile. On macOS, double-click the app or launch it from a ter
 
 ### ⚡ Gameplay
 - **Physics-driven ball simulation:** gravity, Magnus curve from topspin/backspin/sidespin, spin-dependent bounce kick and check, spin decay, drag, 3D-cord net collisions, floor bounces, an exact sub-step two-bounce serve solver and a net-clearing rally shot solver. Topspin presses into the table, springs forward and speeds up; backspin sits up, loses forward speed sharply and floats, so a heavy chop visibly checks after the bounce.
-- **Fully manual rally shots:** Drive (forehand, backhand, inside-out hook), Topspin Loop, Backspin Chop and Smash — chosen from contact side, aim and the player's explicit input. Nothing swings on its own; Hit Assist only helps line the paddle up.
+- **Fully manual gesture shots:** Tap = Drop Shot, Swipe Up = Topspin Loop, Swipe Down = Backspin Chop, Swipe Left/Right = flat Drive, SMASH button = Smash. The flick direction places the ball (diagonals steer it left/right, tap position aims the drop shot) and flick length sets depth. Nothing swings on its own; Hit Assist only helps line the paddle up. Ball flight times are tuned for readable, slower-paced rallies (`Player*T` / `Ai*T` constants in `MatchController`, `ServePace` in `BallPhysics`).
+- **Drop shots &amp; short balls:** a tap floats a soft backspin drop shot over the net that dies near the front of the table. The rival has to stretch forward — its paddle waits for the ball's post-bounce apex — and can only dig it back gently, often setting you up for a smash. The AI mixes in drop shots of its own at higher ratings, and both Hit Assist and the player's reach can take dying short balls.
 - **Exact contact rig:** every stroke and serve animates the actual world-space paddle to the ball. Contact points are encoded relative to the ball (topspin = over the top from below; chop = under the ball from above; drives = equator; smashes = down over the top), and the controller anchors the ball to the rig's contact point at the contact frame for a clean, visible hit.
 - **HIGH GEAR:** keep rallies alive, hit sweet-spot shots and use variety to fill the meter. At 100%, every shot is supercharged for ~6.5 seconds with golden trails, stronger speed and extra flash.
 - **Smash:** the SMASH button lights up gold when the ball sits high — finish the point at the open corner with hit-stop slow motion, shockwave, flash and camera kick.
 - **Rally pressure:** the longer a rally runs, the faster and more aggressive both players become.
-- **AI opponents:** reaction time, footwork speed, reach, error rate, smash chance, topspin tendency, aggression, favourite serve and a serve-specific read (reaction delay + spin-weighted placement error + return-fault chance). The rival pre-plans every swing with the same predicted-contact scheduling as the player, so it meets the ball with its blade and can return with drives, loops, chops, smashes and all six serves.
-- **Hit Assist** (toggleable in Settings) gently moves the paddle toward the incoming ball's predicted line when you are idle. It never swings; manual drag gives full directional aim and depth control.
+- **AI opponents:** reaction time, footwork speed, reach, error rate, smash chance, topspin tendency, aggression, favourite serve and a serve-specific read (reaction delay + spin-weighted placement error + return-fault chance). The rival pre-plans every swing with the same predicted-contact scheduling as the player, so it meets the ball with its blade and can return with drives, loops, chops, smashes, drop shots (1.5–8.5 % of rally shots by rating) and all six serves. It stretches forward to dig out your drop shots and waits for the ball's post-bounce apex when a ball dies short.
+- **Hit Assist** (toggleable in Settings) gently slides the paddle toward the incoming ball's predicted line when you rest your finger. It never swings and never overrides a finger on the court — flick direction and length give full placement and depth control.
 
 ### 🎮 Controls
 
 | Action | Mobile | Desktop |
 |---|---|---|
-| Move & aim paddle | Drag anywhere on the court (left/right = direction, up/down = closer/further) | Mouse drag or `A/D/W/S` / arrow keys |
-| Drive (neutral shot) | Quick **tap** on the court as the ball arrives | Left-click the court (or `SPACE` when SMASH is not glowing) |
-| Topspin loop | Swipe **UP** as the ball arrives | `Q` or `Left Shift` (or click-drag the mouse up) |
-| Backspin chop | Swipe **DOWN** as the ball arrives | `E` or `Left Ctrl` (or click-drag the mouse down) |
-| Smash | Tap the glowing **SMASH** button | `SPACE` or click the SMASH button |
+| Slide the paddle | Drag left/right anywhere on the court | Mouse drag or `A/D` / `←/→` |
+| Topspin loop | Swipe **UP** (diagonal up-left/up-right places it; longer = deeper) | `W` / `↑` / `Q` / `Left Shift` (hold `A/D` to steer) or mouse flick up |
+| Backspin chop | Swipe **DOWN** (diagonal down-left/down-right places it) | `S` / `↓` / `E` / `Left Ctrl` (hold `A/D` to steer) or mouse flick down |
+| Flat drive | Swipe **LEFT** or **RIGHT** | `F` (hold `A/D` to steer) or mouse flick sideways |
+| Drop shot | **Tap** the court — tap left/right to aim it | `C`, or left-click the court |
+| Smash | Tap the glowing **SMASH** button (plays a steady drive when not glowing) | `SPACE` or click the SMASH button |
 | Choose serve | Tap a card in the bottom serve tray | `1–6`, `Z` / `X`, or click the tray |
 | Toss / serve | Tap **TOSS** (or the court), then tap **SERVE** (or the court) as the ball peaks | `SPACE` or click the action button / court |
 | Pause | Top-right pause button | `ESC` or pause button |
 
+> **How gestures work:** a flick counts as a shot once it travels about 9 % of the short screen side. Direction picks the shot (up = topspin, down = chop, sideways = drive) and steers placement (angle left/right, length = depth); a tap without movement is a drop shot. Your gesture is buffered for ~1 s and can be replaced by a later flick, so flicking early is safe. Dragging while the ball is not incoming only slides the paddle. Only one finger is tracked at a time, so a second finger resting on the HUD never interferes.
+>
 > **No automatic shots:** in Quick Match, Career or any normal play, a rally ball is only struck after you tap/swipe/click/press a stroke input, and a serve only happens after TOSS **and** a separate SERVE tap. The `-tthauto=1` command-line flag is only a test/attract driver.
 
 ### 🎨 Presentation
@@ -156,7 +168,7 @@ Landscape-only on mobile. On macOS, double-click the app or launch it from a ter
 | ![Ghost Chop ready](docs/screenshots/25_serve_ghostchop_ready.png) | ![Rival Tomahawk](docs/screenshots/26_rival_tomahawk.png) |
 | ![Player contact sheet](docs/contact_sheet_player.jpg) | ![Rival contact sheet](docs/contact_sheet_rival.jpg) |
 
-The **contact sheets** above are generated from `-tthshot=contacts`: the game freezes time on the exact bat-to-ball contact frame for all six player serves, all six rival serves and every player/rival rally stroke (Drive, Topspin Loop, Backspin Chop and Smash), so the over-the-top and under-the-ball contact geometry can be inspected directly.
+The **contact sheets** above are generated from `-tthshot=contacts`: the game freezes time on the exact bat-to-ball contact frame for all six player serves, all six rival serves and every player/rival rally stroke (Drive, Topspin Loop, Backspin Chop, Smash and Drop Shot), so the over-the-top, under-the-ball and cushioned drop-shot contact geometry can be inspected directly.
 
 The full automated 1080p capture set lives in [`Captures/final`](Captures/final): menus + arena matches (`*.png`), Indian rival captures (`india_*.png`), the serve gallery (`serves/`), exact contact frames (`contacts/`), live in-rally spin call-outs (`film/`), inspection close-ups, overlay/flow captures, FX captures and verification logs (`logs/`).
 
@@ -266,7 +278,7 @@ The built player accepts `-tth...` flags used for verification. **All `-tthshot=
 | `-tthshot=arenas -tthout=<dir>` | Three arena matches + coast/alpine 3D menu dioramas |
 | `-tthshot=india -tthout=<dir>` | Indian rival verification: Quick Match with Arjun selected, Career final card, main-menu next card, VS intro and live match; logs `[India] …` |
 | `-tthshot=serves -tthout=<dir>` | Serve gallery: 6 player serves × 5 stages + 6 rival serves × 3 stages (scores/banners suppressed); logs `[ServeShot] … solved=True` and solved clearance |
-| `-tthshot=contacts -tthout=<dir>` | Freezes the exact contact frame (`debugFreezeNextContact`) and captures all 12 serve contacts plus player/rival Drive, Topspin, Backspin Chop and Smash contacts; logs `[ContactShot]` / `[ContactMode]` |
+| `-tthshot=contacts -tthout=<dir>` | Freezes the exact contact frame (`debugFreezeNextContact`) and captures all 12 serve contacts plus player/rival Drive, Topspin, Backspin Chop, Smash and Drop Shot contacts; logs `[ContactShot]` / `[ContactMode]` |
 | `-tthshot=audit -tthout=<dir>` | Human-input audit with zero touches: proves no auto toss, no auto serve after a dropped toss, and no auto rally swing; logs `[Audit] RESULT noAutoToss=True noAutoServeDrop=True noAutoSwing=True` |
 | `-tthshot=film -tthout=<dir>` | Autoplay capture that waits for live spin call-outs and grabs the first player/rival serve, drive, topspin, chop and smash moments during real rallies |
 | `-tthshot=inspect -tthout=<dir>` | Close-up inspection shots: first-person serve view, table/net, net cords, apron, menu paddles |
@@ -274,6 +286,7 @@ The built player accepts `-tth...` flags used for verification. **All `-tthshot=
 | `-tthshot=fx -tthout=<dir>` | Autoplays until a point banner and HIGH GEAR activation are captured |
 | `-tthshot=sim -tthopp=<id> -tthout=<dir>` | Plays a complete autoplay match at accelerated speed and captures the result; logs every `[Serve]`, `[Point]` and `[Sim]` summary |
 | `-tthshot=play -tthopp=<id> -tthdelay=<s>` | Single gameplay screenshot |
+| `-tthshot=selftest -tthout=<dir>` | Headless mechanics regression (no match needed): 12 gesture-classification cases, slower ball-speed checks for drive / topspin / chop / smash / drop, drop-shot prediction reachability and the slow serve solver for all 6 serves from both ends; logs `[SelfTest] PASS/FAIL` and `DONE pass=… fail=…` |
 | `-tthreset=1` | Reset the save file before the run |
 | `-tthmute=1` | Force all game audio silent for this launch (automatic for every `-tthshot=...` mode) |
 | `-tthspeed=<n>` / `-tthauto=1` | Time multiplier and autoplay toggle |
@@ -297,7 +310,15 @@ Validated flows (see `Captures/final` and the run logs in `Captures/final/logs/`
 - Serve gallery (`-tthshot=serves`): all 6 player serves and all 6 rival serves report `solved=True` — 12/12 with 11.5–27.6 cm clearance (mean 21.5 cm) in the final run.
 - Input audit (`-tthshot=audit`): untouched setup stays in `ServeSetup`; TOSS without SERVE drops the toss and resets without serving (`drops=1`, `playerSwings=0`); after a real SERVE tap with no further input, the rival returns and wins the point while `playerSwings` stays 0 — `[Audit] RESULT noAutoToss=True noAutoServeDrop=True noAutoSwing=True netHits=0 drops=1 playerSwings=0 aiSwings=1`.
 - Full autoplay match (`-tthshot=sim -tthopp=arjun -tthspeed=2.4`) runs from intro through serves, rallies, faults, game break, match end and result overlay against the 99 OVR Indian final boss: final run completed a best-of-5 in 120.3 s with `netHits=0`, `lets=0`, `swings=42/50`, no exceptions and no missing-asset warnings (zero `[MatLib] Missing texture` lines across all ten final logs).
-- Contact gallery (`-tthshot=contacts`): all 20 exact contact frames captured (`ContactMode done`, 16 freezes + 4 rally strokes, no timeouts); the refreshed contact sheets are in `docs/contact_sheet_player.jpg` and `docs/contact_sheet_rival.jpg`.
+- Contact gallery (`-tthshot=contacts`): all 22 exact contact frames captured (`ContactMode done`, 12 serve contacts + player/rival Topspin, Backspin, Drive, Smash and Drop Shot; no timeouts); the refreshed contact sheets are in `docs/contact_sheet_player.jpg` and `docs/contact_sheet_rival.jpg`.
+
+**v3.0 touch-mechanics verification (this branch, macOS build):**
+- `-tthshot=selftest`: `DONE pass=31 fail=0` — 12 gesture-classification cases, slower launch-speed checks (drive 5.19, topspin 5.26, chop 4.26, drop 3.91, smash 6.27 m/s vs 6.46 / 6.22 / 4.14 / — / 9.04 before), drop-shot prediction reachability, and all 6 serves solved from both ends (flight times 0.92–1.44 s, clearance 21–31 cm).
+- `-tthshot=audit`: unchanged `noAutoToss=True noAutoServeDrop=True noAutoSwing=True netHits=0 drops=1 playerSwings=0 aiSwings=1` — nothing swings on its own with the new gesture pipeline.
+- `-tthshot=ui`: 16/16 captures; Playbook, Settings and HUD hint text checked on the rendered frames (no clipped or overlapping text).
+- `-tthshot=overlays`: every `[Flow]` assertion passes.
+- `-tthshot=sim`: Riku 2–0 (22–0, 114/113 swings), Astrid 2–0 (22–0, 100/95 swings), Arjun 3–0 (33–0, 87/73 swings) at 2.4–2.8× with the autoplay driver; no exceptions, no failed or fallback serves, player and rival drop shots both observed (rival digs them back with soft `top=0.50` drives).
+- See `docs/TOUCH_MECHANICS.md` for the full breakdown (gesture math, speed table, drop-shot & AI design, fix list).
 
 ---
 
@@ -312,7 +333,7 @@ Validated flows (see `Captures/final` and the run logs in `Captures/final/logs/`
 - **First-person presentation & contact rigs:** `CameraRig` combines an inertial first-person head with swing punch, shake, zoom kicks and serve lean. `FirstPersonRig` and `OpponentPaddleRig` both use world-space `PaddlePose` targets; `PaddleGeo.ContactGap(scale)` places the rubber exactly on the ball; `PaddleAnimLib` defines all 6 serve routines and 9 rally stroke styles, mirrored for the rival by a 180° basis. `EvalStrike` draws back, sweeps along a quadratic Bezier to contact, holds 18 ms for frame-rate sync, follows through and recovers.
 - **Serve solver (`SolveServe`):** multi-start search over analytic seeds plus damped 2-D Newton on landing, ≥ 7 cm net clearance, then `ValidateServeLive` at 60/90/144 Hz, with a gentle high-arc fallback.
 - **Rally solver (`SolveShot`):** 480 Hz exact flight model, ballistic seeds, net-clearance checks, finite-difference Newton corrections with line search and a central safe fallback.
-- **Manual input pipeline:** pointer gestures distinguish tap (Drive), drag (move/aim) and vertical swipes (Topspin/Backspin); desktop adds click, Q/Shift, E/Ctrl, SPACE and 1–6/Z/X. Inputs fill a short-lived shot buffer; `TryStartPlayerSwing` only launches when the frame-quantised predicted contact point is reachable. `autoPlay` (CLI test driver only) pushes the same buffered input path.
+- **Manual input pipeline:** one tracked pointer (a single touch finger or the mouse) slides the paddle with horizontal drag and recognises flicks with `ClassifyGesture`: up = Topspin, down = Backspin, sideways = Drive (angle → left/right placement, length → depth/power), quick tap = Drop Shot (tap position → aim). Desktop adds `W/↑` topspin, `S/↓` chop, `F` drive, `C` drop, `A/D` steer, `SPACE` smash/drive, `1–6/Z/X` serves. Gestures fill a 1.05 s shot buffer (re-flick to replace it); `TryStartPlayerSwing` only launches when the frame-quantised predicted contact point is reachable, including an early lunge for dying short balls (`BallPhysics.WillDieShort`). `autoPlay` (CLI test driver only) pushes the same buffered input path (`bufferedKind`, `bufferedDirX`, `bufferedPower`).
 - **Wildlife & atmosphere:** gulls/eagles are lightweight multi-part meshes (body + wing quads with mirrored flapping, banking and gliding in `ArenaRuntime`); butterflies are flapping double-sided wing quads on looping flight paths; pollen/petals/spray/mist/smoke use pooled billboard particle systems (`GlowParticle` shader); shoreline foam uses pulsing, alpha-faded ring quads.
 - **Rival roster & layout:** `GameData.CareerCount` (11) is the single source of truth for career progression, stars array size, rank thresholds, header chips, next-match cards and completion text. `MainMenuUI` builds the Career cards with dynamic per-venue counts (the five-card Alpine row tightens to 266 px cards) and the Quick Match grid as 6×2 cards. `SaveData` migrates 10-star v2.1 arrays by appending an empty 11th slot, and legacy v1 saves are still imported.
 - **Engine findings baked in:** the camera runs with `allowHDR = false` because HDR + URP post-processing produced a large white bloom blowout on Apple Metal; URP/Lit table materials are cloned so their GPU texture state binds freshly in player builds; FBX props are placed under an empty wrapper so the importer axis-fix rotation is preserved; foliage textures use alpha coverage-preserving mip maps; Billboard glows require alpha-enabled import (`fx_*`, `foam_*`, `sun_*`).

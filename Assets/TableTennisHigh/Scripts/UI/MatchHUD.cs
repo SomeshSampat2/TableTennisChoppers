@@ -39,6 +39,13 @@ namespace TableTennisHigh
         Text spinChipIcon, spinChipTitle, spinChipSub, hintTxt;
         int lastSpinSeq = -1;
         float spinChipT = 99f, hintShowT = 0f;
+        // gesture intent chip (confirms the shot your flick registered before contact)
+        RectTransform intentRt;
+        CanvasGroup intentGroup;
+        Image intentIconBg;
+        Text intentIcon, intentTitle, intentSub;
+        int lastIntentSeq = -1;
+        float intentT = 99f;
         // intro
         Text introArena, introFmt, introOppName, introOppNick, introOppStyle, introOppRating, introPlayerName, introPlayerSub;
         Image introFlag;
@@ -161,11 +168,24 @@ namespace TableTennisHigh
 
             // control hints bottom-center
             hintRt = UIFactory.NewRect("Hints", hud);
-            hintRt.Pin(UIFactory.BC, UIFactory.BC, new Vector2(0, 24), new Vector2(1060, 42));
+            hintRt.Pin(UIFactory.BC, UIFactory.BC, new Vector2(0, 24), new Vector2(940, 42));
             hintGroup = UIFactory.Group(hintRt.gameObject, false);
-            var hintBg = UIFactory.Img(hintRt, "Bg", "UI/ui_chip_dark", Color.white, UIFactory.C, UIFactory.C, Vector2.zero, new Vector2(1060, 44), true);
+            var hintBg = UIFactory.Img(hintRt, "Bg", "UI/ui_chip_dark", Color.white, UIFactory.C, UIFactory.C, Vector2.zero, new Vector2(940, 44), true);
             hintBg.raycastTarget = false;
-            hintTxt = UIFactory.Txt(hintRt, "Txt", "TAP / CLICK = DRIVE  ·  SWIPE ↑ / Q = TOPSPIN  ·  SWIPE ↓ / E = CHOP  ·  SMASH WHEN GOLD", UIFonts.BodyBold, 15, UITheme.TextOnDark, TextAnchor.MiddleCenter, UIFactory.C, UIFactory.C, Vector2.zero, new Vector2(1040, 38));
+            hintTxt = UIFactory.Txt(hintRt, "Txt", "TAP = DROP SHOT  ·  SWIPE ↑ = TOPSPIN  ·  SWIPE ↓ = CHOP  ·  SWIPE ← → = DRIVE  ·  SMASH WHEN GOLD", UIFonts.BodyBold, 15, UITheme.TextOnDark, TextAnchor.MiddleCenter, UIFactory.C, UIFactory.C, Vector2.zero, new Vector2(920, 38));
+
+            // gesture intent chip: instant confirmation of the shot, direction and depth your flick registered
+            intentRt = UIFactory.NewRect("ShotIntent", hud);
+            intentRt.Pin(UIFactory.BC, UIFactory.BC, new Vector2(0, 82), new Vector2(560, 54));
+            intentGroup = UIFactory.Group(intentRt.gameObject, false);
+            intentGroup.alpha = 0f; intentGroup.blocksRaycasts = false; intentGroup.interactable = false;
+            var intentBg = UIFactory.Img(intentRt, "Bg", "UI/ui_card_dark", Color.white, UIFactory.TL, UIFactory.TL, Vector2.zero, new Vector2(560, 54), true);
+            intentBg.raycastTarget = false;
+            intentIconBg = UIFactory.Img(intentRt, "Orb", "UI/ui_orb_cream", Color.white, UIFactory.TL, UIFactory.C, new Vector2(10, -27), new Vector2(40, 40));
+            intentIconBg.raycastTarget = false;
+            intentIcon = UIFactory.Txt(intentIconBg.transform, "Ic", Ico.swipe, UIFonts.Icon, 24, UITheme.Ink, TextAnchor.MiddleCenter, UIFactory.C, UIFactory.C, Vector2.zero, new Vector2(40, 40));
+            intentTitle = UIFactory.Txt(intentRt, "Title", "TOPSPIN LOOP", UIFonts.BodyBold, 18, UITheme.TextOnDark, TextAnchor.MiddleLeft, UIFactory.TL, UIFactory.TL, new Vector2(60, 6), new Vector2(290, 24));
+            intentSub = UIFactory.Txt(intentRt, "Sub", "AIM LEFT · DEEP", UIFonts.BodyBold, 15, UITheme.Gold, TextAnchor.MiddleRight, UIFactory.TR, UIFactory.TR, new Vector2(-16, 7), new Vector2(230, 22));
 
             // smash button bottom-right
             smashRt = UIFactory.NewRect("SmashArea", hud);
@@ -390,6 +410,7 @@ namespace TableTennisHigh
             bannerGroup.alpha = 0f; bannerT = 99f; smallGroup.alpha = 0f; smallT = 99f;
             serveTrayGroup.alpha = 0f; servePromptGroup.alpha = 0f;
             spinChipGroup.alpha = 0f; spinChipT = 99f; lastSpinSeq = -1; hintShowT = 0f; hintGroup.alpha = 0f;
+            if (intentGroup != null) { intentGroup.alpha = 0f; intentT = 99f; } lastIntentSeq = -1;
             hudT = 0f; lastResult = null; lastPScore = -1; lastAScore = -1; pPop = aPop = 0f; heatShown = 0f;
             pName.text = "ACE"; pSub.text = "YOU · TEAM CHOPPERS";
             aName.text = opp.name; aSub.text = $"RIVAL · {opp.rating} OVR"; aFlag.sprite = UIFactory.S("UI/" + opp.flag);
@@ -732,20 +753,48 @@ namespace TableTennisHigh
                 }
                 else if (rivalServe)
                 {
-                    hintTxt.text = "RIVAL SERVING  ·  READ THE SPIN CALLOUT  ·  WATCH THE BOUNCE  ·  THEN TAP / SWIPE TO RETURN";
+                    hintTxt.text = "RIVAL SERVING  ·  READ THE SPIN CALLOUT  ·  WATCH THE BOUNCE  ·  THEN TAP OR SWIPE TO RETURN";
                 }
                 else if (m.phase == MatchController.Phase.Rally)
                 {
                     bool incoming = m.IsIncomingForHud;
                     hintTxt.text = incoming
-                        ? "BALL INCOMING  ·  TAP / CLICK = DRIVE  ·  SWIPE ↑ / Q = TOPSPIN  ·  SWIPE ↓ / E = CHOP  ·  SMASH WHEN GOLD"
-                        : "DRAG TO MOVE & AIM  ·  TAP / CLICK = DRIVE  ·  SWIPE ↑ / Q = TOPSPIN  ·  SWIPE ↓ / E = CHOP  ·  SMASH WHEN GOLD";
+                        ? "BALL INCOMING  ·  TAP DROP  ·  ↑ TOPSPIN  ·  ↓ CHOP  ·  ← → DRIVE  ·  SWIPE DIAGONALLY TO PLACE  ·  SMASH WHEN GOLD"
+                        : "DRAG TO SLIDE YOUR PADDLE  ·  FLICK TO SWING: ↑ TOPSPIN · ↓ CHOP · ← → DRIVE · TAP DROP  ·  SMASH WHEN GOLD";
                 }
-                else hintTxt.text = "TAP / CLICK = DRIVE  ·  SWIPE ↑ / Q = TOPSPIN  ·  SWIPE ↓ / E = CHOP  ·  SMASH WHEN GOLD";
+                else hintTxt.text = "TAP = DROP SHOT  ·  SWIPE ↑ TOPSPIN  ·  SWIPE ↓ CHOP  ·  SWIPE ← → DRIVE  ·  SMASH WHEN GOLD";
             }
             // Show the control hint generously at the start of each match, then keep the HUD clean.
             hintGroup.alpha = hudT < 16f ? 0.95f : Mathf.Clamp01(1f - (hudT - 16f) / 2.5f);
             if (m.phase == MatchController.Phase.ServeSetup || m.phase == MatchController.Phase.ServeToss) hintGroup.alpha = Mathf.Max(hintGroup.alpha, 0.95f);
+
+            // gesture intent chip
+            if (intentGroup != null)
+            {
+                if (m.shotIntentSeq != lastIntentSeq)
+                {
+                    lastIntentSeq = m.shotIntentSeq;
+                    intentT = 0f;
+                    string aim = m.shotIntentDir < -0.25f ? "LEFT" : (m.shotIntentDir > 0.25f ? "RIGHT" : "CENTER");
+                    string depth = m.shotIntentPower > 0.67f ? "DEEP" : (m.shotIntentPower < 0.34f ? "SHORT" : "MID");
+                    string ttl, sub, ic; Color c;
+                    switch (m.shotIntentKindInt)
+                    {
+                        case 1: ttl = "TOPSPIN LOOP"; sub = $"AIM {aim} · {depth}"; ic = Ico.trending_up; c = new Color(0.66f, 0.88f, 1.0f); break;
+                        case 2: ttl = "BACKSPIN CHOP"; sub = $"AIM {aim} · {depth}"; ic = Ico.trending_down; c = new Color(0.70f, 0.96f, 0.80f); break;
+                        case 4: ttl = "DROP SHOT"; sub = $"AIM {aim}"; ic = Ico.touch_app; c = new Color(0.76f, 0.96f, 0.90f); break;
+                        case 3: ttl = "SMASH"; sub = "OPEN CORNER"; ic = Ico.flash_on; c = new Color(1.0f, 0.84f, 0.48f); break;
+                        default: ttl = "DRIVE"; sub = $"AIM {aim} · {depth}"; ic = Ico.swipe; c = new Color(0.98f, 0.95f, 0.86f); break;
+                    }
+                    intentTitle.text = ttl; intentSub.text = sub; intentTitle.color = c; intentIcon.text = ic;
+                }
+                if (intentT < 9f) intentT += dt;
+                float iIn = Mathf.Clamp01(intentT / 0.10f);
+                float iOut = Mathf.Clamp01((intentT - 0.80f) / 0.22f);
+                intentGroup.alpha = Mathf.Min(iIn, 1f - iOut);
+                intentRt.anchoredPosition = new Vector2(0, 82 + (1f - iIn) * -8f);
+                if (intentT >= 1.05f) { intentGroup.alpha = 0f; intentT = 99f; }
+            }
 
             // spin call-out chip
             if (spinChipGroup != null)
